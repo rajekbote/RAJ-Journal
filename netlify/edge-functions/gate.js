@@ -1,9 +1,8 @@
 // Runs before every page: shows the login unless this device is already unlocked.
-import { unlocked, page, trouble } from "../login/auth.js";
+import { unlocked, loginPage } from "../login/auth.js";
 
 export default async (request, context) => {
-  try { if (!(await unlocked(request))) return await page(); }
-  catch (e) { console.error("login:", e && e.name, e && e.message); return trouble(); }
+  if (!(await unlocked(request))) return loginPage();
   const res = await context.next();
   const out = new Response(res.body, res);
   out.headers.set("cache-control", "private, no-cache");
