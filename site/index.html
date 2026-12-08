@@ -486,7 +486,7 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
 <div id="wel"><div class="in"><div class="logo" role="img" aria-label="RJ Trade Journal"></div><h2><span class="rjc"><i>R</i><i>J</i></span> Trade Journal</h2><p>Type the 6 numbers shown on your MT5 chart.<br>Only you can see your trades.</p>
 <input class="codein" id="wCode" inputmode="numeric" autocomplete="one-time-code" placeholder="000 000" maxlength="20" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="6 numbers from your MT5 chart"><div class="msg" id="wMsg"></div>
 <button class="btn" id="wGo">Connect</button><button class="lnk" id="wSh" style="padding-bottom:0">I have a share code</button><button class="lnk" id="wDemo">Just look around (demo)</button>
-<ol><li>Put the <b>RJ Trade Journal</b> EA on any MT5 chart.</li><li>In MT5: Tools → Options → Expert Advisors. Tick <b>Allow WebRequest</b> and add <b>https://goldpnl.netlify.app</b> <button class="btn2" id="wCopy" style="padding:4px 10px;font-size:12px">Copy</button></li><li>Type the 6 numbers from the panel. You only do it once.</li></ol></div></div>
+<ol><li>Put the <b>RJ Trade Journal</b> EA on any MT5 chart. In its Inputs, paste the link below.</li><li>In MT5: Tools → Options → Expert Advisors. Tick <b>Allow WebRequest</b> and add <b id="wSite"></b> <button class="btn2" id="wCopy" style="padding:4px 10px;font-size:12px">Copy</button></li><li>Type the 6 numbers from the panel. You only do it once.</li></ol></div></div>
 <div id="ptr">↓ Pull to sync</div>
 <div class="wrap">
 
@@ -701,7 +701,7 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
       </div>
       <p class="mut" style="font-size:12px;margin-top:10px;line-height:1.5">Trades come from MT5. Notes, tags, checklist, goals, rules and EA names are backed up automatically. % return = PnL ÷ (balance at start + deposits in that period).</p>
     </div>
-    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 35</p>
+    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 36</p>
   </section>
 </div>
 
@@ -1726,7 +1726,7 @@ function renderSettings(){
 }
 
 /* ---------- codes and sharing ---------- */
-var SITE='https://goldpnl.netlify.app',pend=null;
+var SITE=location.origin,pend=null;
 function PININ(id){return '<input class="codein" id="'+id+'" inputmode="numeric" autocomplete="one-time-code" placeholder="000 000" maxlength="20" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="6 numbers from your MT5 chart" style="margin-top:10px">'}
 function shareIn(on){var w=$('wCode');w.setAttribute('inputmode',on?'text':'numeric');w.placeholder=on?'SH-XXXX-XXXX-XXXX':'000 000';$('wSh').textContent=on?'Use 6 numbers instead':'I have a share code'}
 function welcome(code){$('wel').classList.add('on');$('wMsg').textContent='';$('wCode').value=code||'';shareIn(!!code);$('wDemo').style.display=S.cfg.prev?'none':''}
@@ -1817,7 +1817,7 @@ function renderCode(){
   if(VIEW)h='<p class="small">You are looking at a journal someone shared with you. You cannot change it.</p><button class="btn" data-a="home" style="margin-top:10px">Back to my journal</button>';
   else if(cloud())h='<div class="codebox"><span class="pos" style="letter-spacing:0">✓ Connected</span><button class="btn2" data-a="off">Disconnect</button></div>';
   else h='<p class="small">Type the 6 numbers shown on your MT5 chart.</p>'+PININ('cIn')+'<div class="cmsg" id="cMsg"></div><button class="btn" data-a="join">Connect</button>';
-  if(!VIEW)h+='<div class="lbl" style="margin:18px 0 0">MT5 web address</div><div class="codebox" style="letter-spacing:0"><span style="font-size:13.5px">'+SITE+'</span><button class="btn2" data-a="site">Copy</button></div><p class="small">In MT5: Tools → Options → Expert Advisors. Tick <b>Allow WebRequest for listed URL</b> and paste this address.</p>';
+  if(!VIEW)h+='<div class="lbl" style="margin:18px 0 0">Your app link</div><div class="codebox" style="letter-spacing:0"><span style="font-size:13.5px">'+SITE+'</span><button class="btn2" data-a="site">Copy</button></div><p class="small">Paste it in MT5 in two places:<br>1. The EA\'s <b>Inputs</b>, first line.<br>2. Tools → Options → Expert Advisors. Tick <b>Allow WebRequest for listed URL</b> and add it.</p>';
   $('cBox').innerHTML=h;
   $('dDel').style.display=cloud()&&!VIEW?'':'none';
   var v=views(),x='';
@@ -1849,6 +1849,7 @@ $('wGo').onclick=function(){joinNow($('wCode').value,msgTo($('wMsg')))};
 $('wCode').oninput=function(){autoJoin(this,msgTo($('wMsg')))};
 $('cBox').addEventListener('input',function(e){if(e.target.id==='cIn')autoJoin(e.target,msgTo($('cMsg')))});
 $('wSh').onclick=function(){$('wCode').value='';shareIn($('wCode').getAttribute('inputmode')==='numeric');$('wCode').focus()};
+$('wSite').textContent=SITE;
 $('wCopy').onclick=function(){copy(SITE)};
 $('wCode').onkeydown=function(e){if(e.key==='Enter')$('wGo').click()};
 $('wDemo').onclick=function(){$('wel').classList.remove('on');if(!ready()&&!S.demo)$('dDemo').click()};
