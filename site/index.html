@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#0a0b0f">
 <title>RJ Trade Journal</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=33">
+<link rel="icon" type="image/png" href="icon-180.png?v=33">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -61,7 +61,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select{font-size:16px;-webkit-user-select:text;user-select:text}
 #splash{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:60;transition:opacity .35s}
 #splash.hide{opacity:0;pointer-events:none}
-#splash .logo{width:86px;height:86px;border-radius:26px;font-size:32px;box-shadow:0 20px 60px rgba(139,61,255,.35)}
+#splash .logo{width:86px;height:86px;border-radius:26px;font-size:32px;box-shadow:0 20px 60px rgba(12,35,64,.6)}
 #ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translate(-50%,-80px);z-index:15;background:var(--card);border:1px solid var(--line2);border-radius:99px;padding:8px 14px;font-size:12px;font-weight:700;color:var(--muted);box-shadow:var(--shadow);pointer-events:none}
 .ck{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line);width:100%;text-align:left;font-size:14px}
 .ck:last-child{border:0}
@@ -149,8 +149,8 @@ html,body{overflow-anchor:none}
 .rec>button,.rec>div{background:var(--card2);border-radius:14px;padding:10px 11px;text-align:left;width:100%}
 .rec b{display:block;font-size:18px;font-weight:800;margin-top:2px}
 .rec small{display:block;font-size:11px;color:var(--muted);margin-top:2px;line-height:1.35}
-.rjc i{font-style:normal;font-weight:900}.rjc i:first-child{color:#ff4d8d}.rjc i:last-child{color:#22a6f2}
-.logo{width:34px;height:34px;flex:none;border-radius:11px;background:linear-gradient(135deg,#ff3d77 0%,#ff8a1f 32%,#12b886 62%,#2f7bff 82%,#8b3dff 100%);display:grid;place-items:center;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35);font-weight:900;font-size:13px;letter-spacing:-.02em}
+.rjc i{font-style:normal}
+.logo{width:34px;height:34px;flex:none;border-radius:9px;background:#0c2340 url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iIzBjMjM0MCIvPjxyZWN0IHg9IjEyOCIgeT0iMjgyIiB3aWR0aD0iNjIiIGhlaWdodD0iMTAwIiByeD0iNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjU1Ii8+PHJlY3QgeD0iMjI1IiB5PSIyMTIiIHdpZHRoPSI2MiIgaGVpZ2h0PSIxNzAiIHJ4PSI2IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuOCIvPjxwYXRoIGQ9Ik0zMjIgMzgyVjEzMEgzODRWMzM4YTQ0IDQ0IDAgMCAxLTQ0IDQ0WiIgZmlsbD0iI2UyYjQ1YSIvPjwvc3ZnPg==) center/cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .top h1{font-size:18px;font-weight:800;letter-spacing:-.02em}
 .top small{display:block;font-size:11px;color:var(--muted);font-weight:500}
 .sync{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);padding:6px 11px;line-height:1.15;text-align:left;border-radius:99px;background:var(--card);border:1px solid var(--line)}
@@ -481,8 +481,8 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
 </style>
 </head>
 <body>
-<div id="splash"><div class="logo">RJ</div></div>
-<div id="wel"><div class="in"><div class="logo">RJ</div><h2><span class="rjc"><i>R</i><i>J</i></span> Trade Journal</h2><p>Type the code shown on your MT5 chart.<br>Only you can see your trades.</p>
+<div id="splash"><div class="logo" role="img" aria-label="RJ Trade Journal"></div></div>
+<div id="wel"><div class="in"><div class="logo" role="img" aria-label="RJ Trade Journal"></div><h2><span class="rjc"><i>R</i><i>J</i></span> Trade Journal</h2><p>Type the code shown on your MT5 chart.<br>Only you can see your trades.</p>
 <input class="codein" id="wCode" placeholder="RJ-XXXX-XXXX-XXXX" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Your code"><div class="msg" id="wMsg"></div>
 <button class="btn" id="wGo">Open my journal</button><button class="lnk" id="wDemo">Just look around (demo)</button>
 <ol><li>Put the <b>RJ Trade Journal</b> EA on any MT5 chart.</li><li>Your code appears at the bottom of its panel.</li><li>Type it here once on each phone.</li></ol></div></div>
@@ -491,7 +491,7 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
 
   <header id="hdr">
   <div class="top">
-    <div class="logo">RJ</div>
+    <div class="logo" role="img" aria-label="RJ Trade Journal"></div>
     <div style="min-width:0"><h1><span class="rjc"><i>R</i><i>J</i></span> Trade Journal</h1><span class="tday num" id="tdayTxt"><span class="mut">Today —</span></span><small id="acctName" style="display:none"></small></div>
     <div class="sp"></div>
     <button class="ring" id="goalRing" aria-label="Today's goal"></button>
@@ -706,12 +706,12 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
       </div>
       <p class="mut" style="font-size:12px;margin-top:10px;line-height:1.5">Trades come from MT5. Notes, tags, checklist, goals, rules and EA names are backed up automatically. % return = PnL ÷ (balance at start + deposits in that period).</p>
     </div>
-    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 32</p>
+    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 33</p>
   </section>
 </div>
 
 <aside class="dside" id="dside">
-  <div class="brand"><div class="logo">RJ</div><b><span class="rjc"><i>R</i><i>J</i></span> Trade Journal</b></div>
+  <div class="brand"><div class="logo" role="img" aria-label="RJ Trade Journal"></div><b><span class="rjc"><i>R</i><i>J</i></span> Trade Journal</b></div>
   <button data-p="ddash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Dashboard</button>
   <button data-p="dcal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
   <button data-p="dtrades"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Trades</button>
@@ -1681,7 +1681,7 @@ function openReport(){
   var cells=[['Trades',tr.length,''],['Win rate',tr.length?Math.round(W.length/tr.length*100)+'%':'—',''],['Profit factor',gl?(gw/gl).toFixed(2):(gw?'∞':'—'),''],
     ['Green days',ks.length?dv.filter(function(v){return v>0}).length+'/'+ks.length:'—',''],['Best day',bestK?short(dm[bestK].p)+' <small class="mut">'+fd(bestK)+'</small>':'—',bestK?cls(dm[bestK].p):''],['Worst day',worstK?short(dm[worstK].p)+' <small class="mut">'+fd(worstK)+'</small>':'—',worstK?cls(dm[worstK].p):''],
     ['Avg win',W.length?money(gw/W.length):'—','pos'],['Avg loss',L.length?'−'+money(gl/L.length):'—','neg'],['Overtraded',ks.filter(function(k){return dm[k].n>mx}).length+' days','']];
-  var h='<div class="rep" id="repCard"><div class="rh"><div class="logo">RJ</div><div><div style="font-weight:800"><span class="rjc"><i>R</i><i>J</i></span> Trade Journal</div><div class="mut" style="font-size:12px">'+esc(P.lbl)+' report</div></div><div class="sp"></div>'+(p!=null?'<span class="chip num '+cls(p)+'">'+pctS(p,1)+'</span>':'')+'</div>'+
+  var h='<div class="rep" id="repCard"><div class="rh"><div class="logo" role="img" aria-label="RJ Trade Journal"></div><div><div style="font-weight:800"><span class="rjc"><i>R</i><i>J</i></span> Trade Journal</div><div class="mut" style="font-size:12px">'+esc(P.lbl)+' report</div></div><div class="sp"></div>'+(p!=null?'<span class="chip num '+cls(p)+'">'+pctS(p,1)+'</span>':'')+'</div>'+
     '<div class="num '+cls(net)+'" style="font-size:40px;font-weight:800;letter-spacing:-.03em;margin-top:12px">'+money(net,true)+'</div>'+
     (cum.length>2?spark(cum,300,60,col):'')+
     '<div class="rg">'+cells.map(function(c){return '<div><span class="lbl">'+c[0]+'</span><b class="num '+c[2]+'">'+c[1]+'</b></div>'}).join('')+'</div>'+
