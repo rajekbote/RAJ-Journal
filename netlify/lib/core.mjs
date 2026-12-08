@@ -1,5 +1,7 @@
 // RJ Trade Journal: private sync. Each journal is opened by a random code; only the code's hash is stored.
-// An owner code (RJ…) reads and writes. A share code (SH…) only reads trades, balance and news, and can be switched off.
+// The EA's code (RJ…) can only send data and show the six numbers. It can never read a journal.
+// Each phone gets its own key: PH… for the owner's phones, VW… for people it is shared with (trades, balance and news only).
+// Nothing joins by itself: after the first phone, every new phone, viewer or MT5 account waits until the owner allows it.
 import { createHash, randomInt } from "node:crypto";
 
 const ALPHA = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -9,7 +11,7 @@ const PAIR_MS = 600_000; // the six numbers shown on the chart last 10 minutes a
 const MAX_TRIES = 30, MAX_TRIES_IP = 10; // guesses allowed per 10 minutes, everyone together and per connection
 
 export const tidyCode = (c) => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-const isCode = (c) => /^(RJ|SH)[2-9A-HJKMNP-Z]{12}$/.test(c);
+const isCode = (c) => /^(RJ|SH|PH|VW)[2-9A-HJKMNP-Z]{12}$/.test(c);
 const hash = (c) => createHash("sha256").update("rjtj|" + c).digest("hex");
 const makeCode = (p) => p + Array.from({ length: 12 }, () => ALPHA[randomInt(ALPHA.length)]).join("");
 export const showCode = (c) => c.slice(0, 2) + "-" + c.slice(2).match(/.{4}/g).join("-");
@@ -33,6 +35,17 @@ function cleanNews(n) {
   return { id, utc: Math.round(num(n.utc)), cur: txt(n.cur, 4), imp: Math.max(0, Math.min(3, Math.round(num(n.imp)))), name: txt(n.name, 90), act: txt(n.act, 16), fc: txt(n.fc, 16), prev: txt(n.prev, 16), allDay: !!num(n.allDay), eff: Math.round(num(n.eff)) };
 }
 
+// older journals: turn sharing off, forget phones, and ask about the MT5 accounts if there is more than one
+function upgrade(m) {
+  if (m.v >= 2) return m;
+  const logins = Object.keys(m.accounts || {});
+  m.acc = {}; for (const l of logins) m.acc[l] = logins.length === 1 ? "ok" : "wait";
+  m.v = 2; m.devices = {}; m.share = null; m.epoch = 1; delete m.linked;
+  return m;
+}
+const owners = (m) => Object.values(m.devices).filter((d) => d.role === "own" && d.ok).length;
+const pub = (h) => h.slice(0, 12);
+
 const reply = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const fail = (error, status) => reply({ ok: false, error }, status);
 
@@ -43,6 +56,7 @@ export function makeHandler(store, now = () => Date.now()) {
       const cur = await store.getWithMetadata(key, { type: "json" });
       const val = cur ? cur.data : start();
       if (val === null) return null;
+      if (key.endsWith("/meta")) upgrade(val);
       const out = fn(val);
       if (out === false) return val;
       const r = await store.setJSON(key, val, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
@@ -53,6 +67,26 @@ export function makeHandler(store, now = () => Date.now()) {
   }
   const get = (key) => store.get(key, { type: "json" });
 
+  const getMeta = async (id) => { const m = await get(`${id}/meta`); return m ? upgrade(m) : null; };
+  // make a key for a phone. Returns [key, true if it must wait for the owner]
+  async function addDevice(id, role, name, check) {
+    const key = makeCode(role === "own" ? "PH" : "VW"), h = hash(key);
+    let wait = true, done = false, gone = [];
+    const m = await edit(`${id}/meta`, () => null, (x) => {
+      done = false; gone = [];
+      if (check && !check(x)) return false;
+      wait = role === "view" || owners(x) > 0;
+      const pend = Object.entries(x.devices).filter(([, d]) => !d.ok).sort((a, b) => a[1].t - b[1].t);
+      while (pend.length >= 5) { const [k] = pend.shift(); delete x.devices[k]; gone.push(k); }
+      if (Object.keys(x.devices).length >= 20) return false;
+      x.devices[h] = { name: txt(name, 30) || "Phone", role, ok: !wait, t: now() };
+      x.pair = role === "own" ? null : x.pair; done = true;
+    });
+    if (!m || !done) return null;
+    for (const k of gone) await store.delete(`dev/${k}`);
+    await store.setJSON(`dev/${h}`, { id });
+    return [showCode(key), wait];
+  }
   async function saveTrades(id, list, keepOld) {
     const stamp = now(), by = {};
     for (const t of list) (by[ym(t.utc)] ||= []).push(t);
@@ -90,7 +124,7 @@ export function makeHandler(store, now = () => Date.now()) {
           await edit("count", () => ({ n: 0 }), (c) => { room = c.n < MAX_JOURNALS; if (!room) return false; c.n++; });
           if (!room) return fail("journal is full", 403);
           const c = makeCode("RJ");
-          await store.setJSON(`${hash(c)}/meta`, { created: now(), months: {}, accounts: {}, linked: false, share: null }, { onlyIfNew: true });
+          await store.setJSON(`${hash(c)}/meta`, { created: now(), v: 2, months: {}, accounts: {}, acc: {}, devices: {}, epoch: 1, share: null }, { onlyIfNew: true });
           return reply({ ok: true, code: showCode(c) });
         }
 
@@ -113,32 +147,77 @@ export function makeHandler(store, now = () => Date.now()) {
           await edit(key, () => null, (x) => { won = !x.used && x.exp > now(); if (!won) return false; x.used = true; });
           await store.delete(key);
           if (!won) return fail("wrong number", 404);
-          const m = await edit(`${hash(p.code)}/meta`, () => null, (x) => { x.pair = null; x.linked = true; });
-          return m ? reply({ ok: true, code: showCode(p.code) }) : fail("wrong number", 404);
+          const d = await addDevice(hash(p.code), "own", b.name);
+          return d ? reply({ ok: true, code: d[0], wait: d[1] }) : fail("wrong number", 404);
+        }
+        if (b.type === "ask") { // someone with a share code asks to look
+          const sc = tidyCode(b.share); if (!/^SH/.test(sc) || !isCode(sc)) return fail("sharing is off", 401);
+          const s = await get(`share/${hash(sc)}`); if (!s) return fail("sharing is off", 401);
+          const d = await addDevice(s.id, "view", b.name, (m) => tidyCode(m.share) === sc);
+          return d ? reply({ ok: true, code: d[0], wait: d[1] }) : fail("sharing is off", 401);
         }
 
-        if (!isCode(code) || !code.startsWith("RJ")) return fail("wrong code", 401);
-        const id = hash(code), metaKey = `${id}/meta`, meta = await get(metaKey);
-        if (!meta) return fail("wrong code", 401);
+        if (!isCode(code)) return fail("wrong code", 401);
+        const ea = code.startsWith("RJ"), me = hash(code), dev = ea ? null : await get(`dev/${me}`);
+        if (!ea && !dev) return fail("logged out", 401);
+        const id = ea ? me : dev.id, metaKey = `${id}/meta`, meta = await getMeta(id);
+        if (!meta) return fail(ea ? "wrong code" : "logged out", 401);
+        if (ea !== ["sync", "news", "pair", "mine", "logout"].includes(b.type)) return fail("not allowed", 403);
+        if (!ea) {
+          const d = meta.devices[me];
+          if (!d) return fail("logged out", 401);
+          if (b.type === "leave") {
+            await edit(metaKey, () => null, (m) => { delete m.devices[me]; });
+            await store.delete(`dev/${me}`);
+            return reply({ ok: true });
+          }
+          if (!d.ok) return fail("waiting", 403);
+          if (d.role !== "own") return fail("not allowed", 403);
+        }
+        const dropDevices = async (test) => {
+          let gone = [];
+          await edit(metaKey, () => null, (m) => { gone = Object.keys(m.devices).filter((h) => test(h, m.devices[h])); for (const h of gone) delete m.devices[h]; if (!gone.length) return false; });
+          for (const h of gone) await store.delete(`dev/${h}`);
+        };
         const none = () => null;
 
         if (b.type === "sync") {
           const a = b.acct || {}, login = dig(a.id);
           if (!login) return fail("bad data", 400);
+          let st = meta.acc[login];
+          if (!st) await edit(metaKey, none, (m) => { // a new MT5 account: only the first one joins by itself
+            st = m.acc[login]; if (st) return false;
+            const n = Object.keys(m.acc).length; st = n ? "wait" : "ok";
+            if (n >= 20) return false;
+            m.acc[login] = st; m.accounts[login] = { login, account: txt(a.label, 30), server: txt(a.server, 40) };
+          });
+          if (st !== "ok") return fail(st === "no" ? "removed" : "waiting", 403);
           const list = (Array.isArray(b.deals) ? b.deals : []).slice(0, 500).map((t) => cleanTrade(t, login)).filter(Boolean);
           const touched = list.length ? await saveTrades(id, list, false) : {};
           await edit(metaKey, none, (m) => {
             Object.assign(m.months, touched);
-            if (!m.accounts[login] && Object.keys(m.accounts).length >= 20) return false;
+            if (m.acc[login] !== "ok") return;
             m.accounts[login] = { login, account: txt(a.label, 30), server: txt(a.server, 40), currency: txt(a.currency, 6), balance: num(a.balance), equity: num(a.equity), floating: num(a.floating), lastSync: new Date(now()).toISOString() };
           });
-          return reply({ ok: true, linked: !!meta.linked });
+          return reply({ ok: true, linked: owners(meta) > 0 });
+        }
+        if (b.type === "mine") return reply({ ok: true, state: meta.acc[dig(b.id)] || "none", linked: owners(meta) > 0 });
+        if (b.type === "logout") { // button on the MT5 panel
+          if (meta.acc[dig(b.id)] !== "ok" && owners(meta)) return fail("not allowed", 403);
+          await dropDevices(() => true);
+          const old = meta.pair; await edit(metaKey, none, (m) => { m.share = null; m.pair = null; });
+          if (old) await store.delete(`pair/${old.pin}`);
+          return reply({ ok: true, linked: false });
         }
         if (b.type === "pair") { // the EA asks for six numbers to show. auto: only if no phone is connected yet; check: never makes new ones
           const show = (p, linked) => reply({ ok: true, pin: p ? p.pin : "", ttl: p ? String(Math.max(0, Math.round((p.exp - now()) / 1000))) : "0", linked });
-          if (b.mode === "auto" && meta.linked) return show(null, true);
-          if (meta.pair && meta.pair.exp > now() + (b.mode === "check" ? 0 : 30000)) return show(meta.pair, !!meta.linked);
-          if (b.mode === "check") return show(null, !!meta.linked);
+          const linked = owners(meta) > 0;
+          // an account the owner has not allowed never gets numbers, and an EA that does not say which account it is gets none while any is undecided
+          const st = b.id ? meta.acc[dig(b.id)] || (Object.keys(meta.acc).length ? "wait" : "ok") : Object.values(meta.acc).every((x) => x === "ok") ? "ok" : "wait";
+          if (st !== "ok") return show(null, linked);
+          if (b.mode === "auto" && linked) return show(null, true);
+          if (meta.pair && meta.pair.exp > now() + (b.mode === "check" ? 0 : 30000)) return show(meta.pair, (owners(meta) > 0));
+          if (b.mode === "check") return show(null, (owners(meta) > 0));
           const { blobs } = await store.list({ prefix: "pair/" });
           for (const x of blobs) { const p = await get(x.key); if (p && p.exp < now()) await store.delete(x.key); }
           for (let i = 0; i < 6; i++) {
@@ -146,7 +225,7 @@ export function makeHandler(store, now = () => Date.now()) {
             const r = await store.setJSON(`pair/${pair.pin}`, { code, exp: pair.exp }, { onlyIfNew: true });
             if (!r.modified) continue;
             await edit(metaKey, none, (m) => { m.pair = pair; });
-            return show(pair, !!meta.linked);
+            return show(pair, (owners(meta) > 0));
           }
           throw new Error("busy");
         }
@@ -164,7 +243,7 @@ export function makeHandler(store, now = () => Date.now()) {
             for (const k in map) if (map[k].utc < cut) { delete map[k]; ch = true; }
             return ch ? undefined : false;
           });
-          return reply({ ok: true, linked: !!meta.linked });
+          return reply({ ok: true, linked: (owners(meta) > 0) });
         }
         if (b.type === "journal") {
           const stamp = now();
@@ -179,18 +258,45 @@ export function makeHandler(store, now = () => Date.now()) {
           });
           return reply({ ok: true });
         }
-        if (b.type === "share" || b.type === "unshare") {
-          let old = meta.share;
-          if (b.type === "share" && old) return reply({ ok: true, share: old });
-          const c = b.type === "share" ? showCode(makeCode("SH")) : null;
-          if (c) await store.setJSON(`share/${hash(tidyCode(c))}`, { id });
-          await edit(metaKey, none, (m) => { old = m.share; m.share = c; });
-          if (old) await store.delete(`share/${hash(tidyCode(old))}`);
+        if (b.type === "share") {
+          if (meta.share) return reply({ ok: true, share: meta.share });
+          const c = showCode(makeCode("SH"));
+          await store.setJSON(`share/${hash(tidyCode(c))}`, { id });
+          await edit(metaKey, none, (m) => { m.share = c; });
           return reply({ ok: true, share: c });
+        }
+        if (b.type === "unshare") { // stops the code and logs out everyone who used it
+          const old = meta.share;
+          await edit(metaKey, none, (m) => { m.share = null; });
+          if (old) await store.delete(`share/${hash(tidyCode(old))}`);
+          await dropDevices((h, d) => d.role === "view");
+          return reply({ ok: true, share: null });
+        }
+        if (b.type === "device") { // the owner allows or removes a phone or viewer
+          if (b.allow) await edit(metaKey, none, (m) => { const h = Object.keys(m.devices).find((x) => pub(x) === b.id); if (!h || m.devices[h].ok) return false; m.devices[h].ok = true; });
+          else await dropDevices((h) => h !== me && pub(h) === b.id);
+          return reply({ ok: true });
+        }
+        if (b.type === "others") { // log out every other phone
+          await dropDevices((h) => h !== me);
+          await edit(metaKey, none, (m) => { m.share = null; });
+          return reply({ ok: true });
+        }
+        if (b.type === "account") { // the owner allows or removes an MT5 account
+          const l = dig(b.id); if (!meta.acc[l]) return fail("bad data", 400);
+          await edit(metaKey, none, (m) => {
+            m.acc[l] = b.allow ? "ok" : "no"; m.epoch++;
+            if (!b.allow && m.accounts[l]) m.accounts[l] = { login: l, account: m.accounts[l].account, server: m.accounts[l].server };
+          });
+          if (!b.allow) for (const k of Object.keys(meta.months)) await edit(`${id}/t-${k}`, () => null, (map) => {
+            let ch = false; for (const x in map) if (map[x].login === l) { delete map[x]; ch = true; } return ch ? undefined : false;
+          });
+          return reply({ ok: true });
         }
         if (b.type === "delete") {
           if (meta.share) await store.delete(`share/${hash(tidyCode(meta.share))}`);
           if (meta.pair) await store.delete(`pair/${meta.pair.pin}`);
+          await dropDevices(() => true);
           const { blobs } = await store.list({ prefix: `${id}/` });
           for (const x of blobs) if (x.key !== metaKey) await store.delete(x.key);
           await store.delete(metaKey);
@@ -201,21 +307,23 @@ export function makeHandler(store, now = () => Date.now()) {
       }
 
       if (req.method !== "GET") return fail("not allowed", 405);
-      if (!isCode(code)) return fail("wrong code", 401);
-      let id = hash(code); const viewer = code.startsWith("SH");
-      if (viewer) { const s = await get(`share/${id}`); if (!s) return fail("sharing is off", 401); id = s.id; }
-      const meta = await get(`${id}/meta`);
-      if (!meta || (viewer && tidyCode(meta.share) !== code)) return fail(viewer ? "sharing is off" : "wrong code", 401);
-      if (!viewer && !meta.linked) await edit(`${id}/meta`, () => null, (m) => { if (m.linked) return false; m.linked = true; });
+      if (!isCode(code) || code.startsWith("RJ") || code.startsWith("SH")) return fail("wrong code", 401);
+      const me = hash(code), dev = await get(`dev/${me}`);
+      const meta = dev ? await getMeta(dev.id) : null, self = meta && meta.devices[me];
+      if (!self) return fail("logged out", 401);
+      if (!self.ok) return fail("waiting", 403);
+      const id = dev.id, viewer = self.role !== "own", hidden = (l) => !!meta.acc[l] && meta.acc[l] !== "ok";
       const q = new URL(req.url).searchParams, since = num(q.get("since")), ssince = num(q.get("ssince")), serverMs = now();
       const months = Object.keys(meta.months).filter((m) => (ssince ? meta.months[m] >= ssince : !since || m >= ym(since)));
       const maps = await Promise.all(months.map((m) => get(`${id}/t-${m}`)));
       const trades = [];
-      for (const map of maps) for (const k in map || {}) { const { s, ...t } = map[k]; if (ssince ? s >= ssince : t.utc >= since) trades.push(t); }
-      const out = { ok: true, viewer, trades, accounts: Object.values(meta.accounts), serverMs };
+      for (const map of maps) for (const k in map || {}) { const { s, ...t } = map[k]; if (!hidden(t.login) && (ssince ? s >= ssince : t.utc >= since)) trades.push(t); }
+      const out = { ok: true, viewer, trades, accounts: Object.values(meta.accounts).filter((x) => meta.acc[x.login] === "ok"), epoch: meta.epoch, serverMs };
       if (q.get("news")) { const ns = num(q.get("nsince")), map = (await get(`${id}/news`)) || {}; out.news = Object.values(map).filter((n) => n.s >= ns).map(({ s, ...n }) => n); out.newsTime = serverMs - 180000; }
       if (!viewer) {
         out.share = meta.share;
+        out.devices = Object.entries(meta.devices).map(([h, d]) => ({ id: pub(h), name: d.name, role: d.role, ok: d.ok, t: d.t, me: h === me }));
+        out.acc = Object.keys(meta.acc).map((l) => ({ id: l, st: meta.acc[l], name: meta.accounts[l]?.account || "Account", server: meta.accounts[l]?.server || "" }));
         if (q.get("journal")) { const js = num(q.get("jsince")), j = (await get(`${id}/journal`)) || { notes: {}, prefs: null }; out.journal = Object.values(j.notes).filter((n) => n.s >= js).map(({ s, ...n }) => n); out.journalTime = serverMs - 180000; out.prefs = j.prefs || undefined; }
       }
       return reply(out);

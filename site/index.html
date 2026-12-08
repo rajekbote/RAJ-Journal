@@ -701,7 +701,7 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
       </div>
       <p class="mut" style="font-size:12px;margin-top:10px;line-height:1.5">Trades come from MT5. Notes, tags, checklist, goals, rules and EA names are backed up automatically. % return = PnL ÷ (balance at start + deposits in that period).</p>
     </div>
-    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 34</p>
+    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 35</p>
   </section>
 </div>
 
@@ -735,7 +735,11 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
 "use strict";
 var LS='rajj_v1_',API='/api/journal';
 function raw(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null}
-var VIEW=raw('rjtj_view')||'';if(!/^SH-[0-9A-Z-]{14}$/.test(VIEW))VIEW='';   // journal someone shared with you
+var VIEW=raw('rjtj_view')||'';if(!/^VW-[0-9A-Z-]{14}$/.test(VIEW))VIEW='';
+// codes from before v35 let any phone in without asking: clear them and ask again
+(function(){try{var c=JSON.parse(localStorage.getItem('rajj_v1_cfg')||'{}').code||'',del=function(p,keep){Object.keys(localStorage).forEach(function(k){if(k.indexOf(p)===0&&k!==keep)localStorage.removeItem(k)})};
+  if(/^RJ/.test(c)){var o=JSON.parse(localStorage.getItem('rajj_v1_cfg'));localStorage.setItem('rajj_v1_cfg',JSON.stringify({url:'',key:'',login:o.login||'',prev:1}));localStorage.setItem('rjtj_msg','Security update: connect again with the 6 numbers on your MT5 chart.')}
+  if(/SH-/.test(localStorage.getItem('rjtj_views')||'')){del('rjsh_');localStorage.removeItem('rjtj_views')}}catch(e){}})();   // journal someone shared with you
 if(VIEW)LS='rjsh_'+VIEW+'_';
 function load(k,d){try{var v=localStorage.getItem(LS+k);return v?JSON.parse(v):d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}}
@@ -747,7 +751,7 @@ var S={
   demo:load('demo',false),ui:load('ui',{theme:'auto',unit:'$'}),
   news:load('news',{}),newsTime:load('newsTime',0),
   rules:load('rules',null),eaNames:load('eaNames',{}),prefsU:load('prefsU',0),jTime:load('jTime',0),
-  dirty:load('dirty',{}),prefsDirty:load('prefsDirty',false),jInit:load('jInit',false),sTime:load('sTime',0)
+  dirty:load('dirty',{}),prefsDirty:load('prefsDirty',false),jInit:load('jInit',false),sTime:load('sTime',0),epoch:load('epoch',0),devices:[],acc:[]
 };
 if(VIEW){S.cfg.code=VIEW;S.demo=false}
 if(!S.rules)S.rules=[{id:'r1',t:'Checked high-impact news'},{id:'r2',t:'Stop loss on every trade'},{id:'r3',t:'Lot size within my limit'},{id:'r4',t:'Stayed under max trades'},{id:'r5',t:'No revenge trades'}];
@@ -898,10 +902,10 @@ function scCls(v){return v>=80?'pos':v>=50?'warn':'neg'}
 function cloud(){return !!S.cfg.code}
 function ready(){return cloud()||!!(S.cfg.url&&S.cfg.key)}
 function lateMin(){return cloud()?12:5}
-function tidyCode(c){c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return /^(RJ|SH)[2-9A-HJKMNP-Z]{12}$/.test(c)?c.slice(0,2)+'-'+c.slice(2,6)+'-'+c.slice(6,10)+'-'+c.slice(10):''}
+function tidyCode(c){c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return /^(RJ|SH|PH|VW)[2-9A-HJKMNP-Z]{12}$/.test(c)?c.slice(0,2)+'-'+c.slice(2,6)+'-'+c.slice(6,10)+'-'+c.slice(10):''}
 function api(code,q,body){var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},25000),o={method:body?'POST':'GET',headers:{'x-code':code},cache:'no-store',signal:ctl?ctl.signal:undefined};
   if(body){o.headers['content-type']='application/json';o.body=JSON.stringify(body)}
-  return fetch(API+(q||''),o).then(function(r){return r.json().catch(function(){throw new Error('No connection')})}).then(function(j){clearTimeout(tm);if(!j.ok)throw new Error(j.error==='wrong code'?'That code was not found':j.error==='sharing is off'?'Sharing was turned off':j.error==='wrong number'?'Those numbers didn\'t work. Check your MT5 chart for new ones.':j.error==='too many tries'?'Too many tries. Wait 10 minutes.':j.error==='try again'?'Busy, try again':j.error||'Error');return j},function(e){clearTimeout(tm);throw e.name==='AbortError'?new Error('Timed out'):e})}
+  return fetch(API+(q||''),o).then(function(r){return r.json().catch(function(){throw new Error('No connection')})}).then(function(j){clearTimeout(tm);if(!j.ok){var er=new Error(j.error==='waiting'?'Waiting for the owner to allow you':j.error==='logged out'?'You were logged out':j.error==='wrong code'?'That code was not found':j.error==='sharing is off'?'Sharing was turned off':j.error==='wrong number'?'Those numbers didn\'t work. Check your MT5 chart for new ones.':j.error==='too many tries'?'Too many tries. Wait 10 minutes.':j.error==='try again'?'Busy, try again':j.error||'Error');er.code=j.error;throw er}return j},function(e){clearTimeout(tm);throw e.name==='AbortError'?new Error('Timed out'):e})}
 function fnv(t){var h=2166136261;t=String(t);for(var i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619)>>>0;return String(h||1)}
 function markDirty(k){S.dirty[k]=1;save('dirty',S.dirty)}
 function markPrefs(){S.prefsU=Date.now();S.prefsDirty=true;save('prefsU',S.prefsU);save('prefsDirty',true)}
@@ -954,7 +958,8 @@ function doSync(manual){
   var was=S.cfg.code;
   return (cloud()?api(S.cfg.code,url):fetchJson(url)).then(function(j){
     if(was!==S.cfg.code){syncing=false;return}
-    if(cloud()&&!VIEW)S.share=j.share||'';
+    if(cloud()&&j.epoch&&j.epoch!==S.epoch){var partial=!full;S.epoch=j.epoch;save('epoch',S.epoch);S.trades={};S.sTime=0;save('sTime',0);if(partial){syncing=false;return doSync(manual)}}
+    if(cloud()&&!VIEW){S.share=j.share||'';S.devices=j.devices||[];S.acc=j.acc||[]}
     if(!j.ok)throw new Error(j.error||'Server error');
     var added=0;(j.trades||[]).forEach(function(t){if(!S.trades[t.ticket])added++;S.trades[t.ticket]=t});
     S.accounts=j.accounts||[];
@@ -972,10 +977,11 @@ function doSync(manual){
     if(!S.cfg.login&&S.accounts.length===1)S.cfg.login=String(S.accounts[0].login);
     S.lastSync=Date.now();window.__rajFull=true;if(j.serverMs){S.sTime=j.serverMs;save('sTime',S.sTime)}
     save('trades',S.trades);save('accounts',S.accounts);save('lastSync',S.lastSync);save('cfg',S.cfg);
-    syncing=false;invalidate();renderAll();pushJournal();
+    syncing=false;invalidate();renderAll();pushJournal();askOwner();
     if(manual)toast(added?added+' new trade'+(added>1?'s':''):'Up to date');
   }).catch(function(e){
-    if(VIEW&&e.message==='Sharing was turned off'){alert('This journal is no longer shared with you.');dropView(VIEW);return}
+    if(!VIEW&&cloud()&&e.code==='logged out'){wipe('This phone was logged out. To connect again, use the 6 numbers on your MT5 chart.');return}
+    if(VIEW&&(e.code==='logged out'||e.code==='waiting')){alert('This journal is no longer shared with you.');dropView(VIEW);return}
     syncing=false;setSync('err','Failed');
     if(manual)toast('Sync failed: '+e.message);
     throw e;
@@ -1723,7 +1729,8 @@ function renderSettings(){
 var SITE='https://goldpnl.netlify.app',pend=null;
 function PININ(id){return '<input class="codein" id="'+id+'" inputmode="numeric" autocomplete="one-time-code" placeholder="000 000" maxlength="20" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="6 numbers from your MT5 chart" style="margin-top:10px">'}
 function shareIn(on){var w=$('wCode');w.setAttribute('inputmode',on?'text':'numeric');w.placeholder=on?'SH-XXXX-XXXX-XXXX':'000 000';$('wSh').textContent=on?'Use 6 numbers instead':'I have a share code'}
-function welcome(code){$('wel').classList.add('on');$('wMsg').textContent='';$('wCode').value=code||'';shareIn(!!code)}
+function welcome(code){$('wel').classList.add('on');$('wMsg').textContent='';$('wCode').value=code||'';shareIn(!!code);$('wDemo').style.display=S.cfg.prev?'none':''}
+function wipe(m,cfg){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('rajj_v1_')===0&&k!=='rajj_v1_ui')localStorage.removeItem(k)})}catch(e){}raw('rjtj_wait',null);if(cfg)save('cfg',cfg);if(m)raw('rjtj_msg',m);location.reload()}
 function resetLocal(){S.trades={};S.accounts=[];S.lastSync=0;S.demo=false;S.news={};S.newsTime=0;S.jInit=false;S.jTime=0;S.sTime=0;
   ['trades','accounts','lastSync','demo','news','newsTime','jInit','jTime','sTime'].forEach(function(k){save(k,S[k])})}
 // connect this phone to a code. Trades already on the phone from the old sync are kept.
@@ -1733,14 +1740,26 @@ function connect(code,msg){
     if(VIEW){msg('Go back to your own journal first.',1);return Promise.resolve(false)}
     if(pend&&pend.pin===pin)return connect(pend.code,msg);
     msg('Checking…');
-    return api('','',{type:'redeem',pin:pin}).then(function(j){pend={pin:pin,code:j.code};return connect(j.code,msg)}).catch(function(e){msg(e.message||'Could not connect',1);return false})}
+    return api('','',{type:'redeem',pin:pin,name:devName()}).then(function(j){pend={pin:pin,code:j.code};raw('rjtj_wait',j.code);return connect(j.code,msg)}).catch(function(e){msg(e.message||'Could not connect',1);return false})}
   if(!c){msg(/[a-z]/i.test(pin)?'That code is not right. Check it and try again.':'Type all 6 numbers from your MT5 chart.',1);return Promise.resolve(false)}
+  if(c.slice(0,2)==='RJ'){msg('Use the 6 numbers on your MT5 chart.',1);return Promise.resolve(false)}
+  if(c.slice(0,2)==='SH'){
+    var nm=(prompt('Your name, so the owner knows who is asking:')||'').trim();if(!nm){msg('Type your name to ask.',1);return Promise.resolve(false)}
+    msg('Asking…');return api('','',{type:'ask',share:c,name:nm}).then(function(j){raw('rjtj_wait',j.code);return connect(j.code,msg)}).catch(function(e){msg(e.message||'Could not connect',1);return false})}
   msg('Checking…');
-  return api(c,'?since=4000000000').then(function(){
-    if(c.slice(0,2)==='SH'){addView(c);return true}
+  return waitOk(c,msg).then(function(j){
+    var mine=(j.accounts||[]).map(function(x){return String(x.login)}),prev=!VIEW&&!cloud()&&S.cfg.prev;
+    if(prev&&c.slice(0,2)==='PH'&&!mine.length){msg('MT5 is still sending your trades. Wait a minute, then tap Connect again.',1);return false}
+    raw('rjtj_wait',null);
+    if(c.slice(0,2)==='VW'){addView(c);return true}
     if(VIEW){msg('Go back to your own journal first.',1);return false}
     if(c===S.cfg.code){msg('Already connected.');return true}
     var old=[];if(!S.demo&&!cloud()&&S.cfg.url)for(var k in S.trades){var t=S.trades[k],o={};for(var p in t)o[p]=t[p];o.login=fnv(t.login);old.push(o)}
+    if(prev&&c.slice(0,2)==='PH'){   // this phone was on a shared journal: keep only what belongs to this MT5 account, and notes only if their owner says so
+      var lg=String(S.cfg.login||''),keep=(!lg||mine.indexOf(lg)>=0)&&(!Object.keys(S.notes).length||confirm('Are the notes and goals on this phone yours?\n\nOK = keep them.\nCancel = delete them from this phone.'));
+      if(!keep){wipe('',{url:'',key:'',login:'',code:c});return true}
+      for(var pk in S.trades)if(mine.indexOf(String(S.trades[pk].login))>=0)old.push(S.trades[pk]);
+    }
     var step=Promise.resolve();
     for(var i=0;i<old.length;i+=400)(function(part,n){step=step.then(function(){msg('Moving your history… '+Math.min(n+400,old.length)+' of '+old.length);return api(c,'',{type:'import',trades:part})})})(old.slice(i,i+400),i);
     return step.then(function(){
@@ -1748,8 +1767,40 @@ function connect(code,msg){
       if(cloud()){S.dirty={};S.prefsDirty=false;save('notes',S.notes);save('dirty',S.dirty);save('prefsDirty',false)}
       S.cfg={url:'',key:'',login:'',code:c};pend=null;resetLocal();save('cfg',S.cfg);invalidate();renderAll();$('wel').classList.remove('on');
       return doSync(true).catch(function(){}).then(function(){go('cal');return true})})
-  }).catch(function(e){msg(e.message||'Could not connect',1);return false})
+  }).catch(function(e){if(e.code==='cancel')return false;if(e.code==='logged out'||e.code==='wrong code'){raw('rjtj_wait',null);pend=null;msg('The owner did not allow this.',1)}else msg(e.message||'Could not connect',1);return false})
 }
+function devName(){var u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android phone':'Computer'}
+// a new phone or viewer sees nothing until the owner taps Allow
+function waitOk(c,msg){return api(c,'?since=4000000000').catch(function(e){
+  if(e.code!=='waiting')throw e;
+  msg('Waiting for the owner. They need to open RJ Trade Journal and tap Allow.');
+  return new Promise(function(r){setTimeout(r,5000)}).then(function(){if(raw('rjtj_wait')!==c){var x=new Error('');x.code='cancel';throw x}return waitOk(c,msg)})})}
+var asked={};
+function askOwner(){
+  if(VIEW||!cloud()||$('askBox'))return;
+  var d=S.devices.filter(function(x){return !x.ok&&!asked[x.id]})[0],a=d?null:S.acc.filter(function(x){return x.st==='wait'&&!asked[x.id]})[0];if(!d&&!a)return;
+  var t=a?'Add this MT5 account?':d.role==='own'?'Allow this phone?':'Let this person look?',
+   n=a?a.name+(a.server?' ('+a.server+')':''):d.name,
+   p=a?'It wants to send its trades into your journal. Tap Remove if it is not your account: any trades it already sent are deleted.':d.role==='own'?'It will see everything and can change your notes. Allow it only if it is your own phone.':'They will see your trades, deposits and balance, but not your notes or goals.';
+  var el=document.createElement('div');el.id='askBox';el.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:22px';
+  el.innerHTML='<div class="card" role="dialog" aria-modal="true" style="max-width:360px;width:100%;margin:0;text-align:center"><div class="h2" style="font-size:20px">'+t+'</div><div style="font-weight:800;font-size:17px;margin:12px 0 8px;overflow-wrap:anywhere">'+esc(n)+'</div><p class="small" style="margin-bottom:16px">'+p+'</p><div class="row" style="gap:10px"><button class="btn2" data-x="0" style="flex:1;padding:13px;color:var(--loss)">'+(a?'Remove':"Don't allow")+'</button><button class="btn" data-x="1" style="flex:1;padding:13px">'+(a?'Add':'Allow')+'</button></div><button class="lnk" data-x="2" style="padding:14px 0 0;color:var(--muted);font-weight:600">Decide later</button></div>';
+  document.body.appendChild(el);
+  el.onclick=function(e){var b=e.target.closest('[data-x]');if(!b)return;var x=b.getAttribute('data-x'),id=(a||d).id;
+    if(x==='2'){asked[id]=1;el.remove();askOwner();return}
+    [].forEach.call(el.querySelectorAll('button'),function(q){q.disabled=true});
+    ownerAct({type:a?'account':'device',id:id,allow:x==='1'}).then(function(){el.remove();askOwner()},function(){el.remove()})};
+}
+function ownerAct(body){return api(S.cfg.code,'',body).then(function(){
+    if(body.type==='account')S.acc.forEach(function(x){if(x.id===body.id)x.st=body.allow?'ok':'no'});
+    if(body.type==='device')S.devices=S.devices.filter(function(x){if(x.id===body.id){if(!body.allow)return false;x.ok=true}return true});
+    if(body.type==='others'){S.devices=S.devices.filter(function(x){return x.me});S.share=''}
+    cKey='';renderSettings();return doSync(false).catch(function(){})},function(e){toast(e.message);throw e})}
+function whoBox(){
+  var line=function(n,sub,btns){return '<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line);gap:8px"><div style="min-width:0"><b style="font-size:14px;overflow-wrap:anywhere">'+esc(n)+'</b><div class="small">'+sub+'</div></div><div class="sp"></div>'+btns+'</div>'},
+   bt=function(a,id,t,red){return '<button class="btn2" data-a="'+a+'" data-c="'+esc(id)+'"'+(red?' style="color:var(--loss);flex:none"':' style="flex:none"')+'>'+t+'</button>'};
+  return '<div class="lbl" style="margin:16px 0 2px">Phones and people</div>'+S.devices.map(function(d){return line(d.name+(d.me?' (this phone)':''),(d.ok?(d.role==='own'?'Full access':'Can only look'):'<b class="warn">Waiting for you</b>')+' · '+new Date(d.t).toLocaleDateString(undefined,{day:'numeric',month:'short'}),(d.ok?'':bt('dok',d.id,'Allow'))+(d.me?'':bt('dno',d.id,'Remove',1)))}).join('')+
+   (S.devices.length>1?'<button class="btn2" data-a="others" style="color:var(--loss);margin-top:10px">Log out all other phones</button>':'')+
+   (S.acc.length?'<div class="lbl" style="margin:16px 0 2px">MT5 accounts</div>'+S.acc.map(function(x){return line(x.name,esc(x.server)+' · '+(x.st==='ok'?'In your journal':x.st==='no'?'Removed':'<b class="warn">Waiting for you</b>'),(x.st==='ok'?'':bt('aok',x.id,'Add'))+(x.st==='no'?'':bt('ano',x.id,'Remove',1)))}).join(''):'')}
 function msgTo(el){return function(t,bad){el.innerHTML='<span class="'+(bad?'neg':'mut')+'">'+esc(t)+'</span>'}}
 function views(){try{return JSON.parse(raw('rjtj_views')||'[]').filter(function(v){return tidyCode(v.c)})}catch(e){return []}}
 function addView(c){var v=views();if(!v.some(function(x){return x.c===c})){v.push({c:c,n:'Shared journal '+(v.length+1)});raw('rjtj_views',JSON.stringify(v))}openView(c)}
@@ -1761,7 +1812,7 @@ function copy(t){var ok=function(){toast('Copied')};if(navigator.clipboard)navig
 var cKey='';
 function renderCode(){
   var act=document.activeElement;if(act&&(act.id==='cIn'||act.id==='vIn'))return;
-  var key=[S.cfg.code,S.share,VIEW,S.demo,raw('rjtj_views')].join('|');if(key===cKey&&$('cBox').innerHTML)return;cKey=key;
+  var key=[S.cfg.code,S.share,VIEW,S.demo,JSON.stringify(S.devices),JSON.stringify(S.acc),raw('rjtj_views')].join('|');if(key===cKey&&$('cBox').innerHTML)return;cKey=key;
   var c=S.cfg.code||'',h='';
   if(VIEW)h='<p class="small">You are looking at a journal someone shared with you. You cannot change it.</p><button class="btn" data-a="home" style="margin-top:10px">Back to my journal</button>';
   else if(cloud())h='<div class="codebox"><span class="pos" style="letter-spacing:0">✓ Connected</span><button class="btn2" data-a="off">Disconnect</button></div>';
@@ -1770,8 +1821,9 @@ function renderCode(){
   $('cBox').innerHTML=h;
   $('dDel').style.display=cloud()&&!VIEW?'':'none';
   var v=views(),x='';
-  if(cloud()&&!VIEW){x=S.share?'<p class="small">Sharing is <b class="pos">on</b>. People with this code can see your trades, deposits and balance, but not your notes or goals.</p><div class="codebox"><span class="num">'+esc(S.share)+'</span><button class="btn2" data-a="send">Send</button></div><button class="btn2" data-a="unshare" style="color:var(--loss)">Stop sharing</button>'
-    :'<p class="small">🔒 <b>Only you.</b> Nobody else who uses this app can see your trades unless you share them.</p><button class="btn2" data-a="share" style="margin-top:10px">Create a share code</button>'}
+  if(cloud()&&!VIEW){x=S.share?'<p class="small">Sharing is <b class="pos">on</b>. Anyone who uses this code has to wait until you tap Allow.</p><div class="codebox"><span class="num">'+esc(S.share)+'</span><button class="btn2" data-a="send">Send</button></div><button class="btn2" data-a="unshare" style="color:var(--loss)">Stop sharing</button>'
+    :'<p class="small">🔒 <b>Only you.</b> Nobody can see your trades unless you allow them.</p><button class="btn2" data-a="share" style="margin-top:10px">Create a share code</button>'}
+  if(cloud()&&!VIEW)x+=whoBox();
   else if(!VIEW)x='<p class="small">🔒 <b>Only you.</b> Nobody else who uses this app can see your trades.</p>';
   if(v.length)x+='<div class="lbl" style="margin:16px 0 4px">Shared with me</div>'+v.map(function(q){return '<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><b style="font-size:14px">'+esc(q.n)+'</b><div class="sp"></div>'+(VIEW===q.c?'<span class="mut small">open now</span>':'<button class="btn2" data-a="view" data-c="'+q.c+'">Open</button>')+'<button class="btn2" data-a="drop" data-c="'+q.c+'">Remove</button></div>'}).join('');
   if(!VIEW)x+='<div class="lbl" style="margin:16px 0 6px">See a friend\'s journal</div><div class="row"><input id="vIn" placeholder="SH-XXXX-XXXX-XXXX" autocapitalize="characters" autocorrect="off" autocomplete="off"><button class="btn2" data-a="add" style="flex:none">Open</button></div><div class="cmsg" id="vMsg"></div>';
@@ -1780,15 +1832,18 @@ function renderCode(){
 function codeAct(e){var b=e.target.closest('button[data-a]');if(!b)return;var a=b.getAttribute('data-a'),c=b.getAttribute('data-c'),again=function(){cKey='';renderSettings()};
   if(a==='home')openView('');else if(a==='site')copy(SITE);
   else if(a==='join')joinNow($('cIn').value,msgTo($('cMsg')));else if(a==='add'){var vc=tidyCode($('vIn').value);if(vc.slice(0,2)!=='SH')msgTo($('vMsg'))('A share code starts with SH.',1);else connect(vc,msgTo($('vMsg')))}
-  else if(a==='view')openView(c);else if(a==='drop')dropView(c);
-  else if(a==='off'){if(confirm('Disconnect this phone? Your journal stays online. To connect again, tap Connect phone or Add phone on your MT5 chart.')){var old=S.cfg;S.cfg={url:old.url||'',key:old.key||'',login:''};save('cfg',S.cfg);pushOff()}}
+  else if(a==='view')openView(c);else if(a==='drop'){api(c,'',{type:'leave'}).catch(function(){});dropView(c)}
+  else if(a==='dok'||a==='dno'){if(a==='dok'||confirm('Remove this? It can no longer open your journal.'))ownerAct({type:'device',id:c,allow:a==='dok'}).catch(function(){})}
+  else if(a==='aok'||a==='ano'){if(a==='aok'||confirm('Remove this MT5 account? Its trades are deleted from your journal.'))ownerAct({type:'account',id:c,allow:a==='aok'}).catch(function(){})}
+  else if(a==='others'){if(confirm('Log out every phone and person except this phone?'))ownerAct({type:'others'}).then(function(){toast('Done')},function(){})}
+  else if(a==='off'){if(confirm('Disconnect this phone? Your journal stays online. To connect again, tap Connect phone or Add phone on your MT5 chart.')){b.disabled=true;var bye=function(){wipe()};api(S.cfg.code,'',{type:'leave'}).then(bye,bye)}}
   else if(a==='share'||a==='unshare'){b.disabled=true;api(S.cfg.code,'',{type:a}).then(function(j){S.share=j.share||'';again();toast(a==='share'?'Share code ready':'Sharing stopped')}).catch(function(x){b.disabled=false;toast(x.message)})}
   else if(a==='send'){var u=location.origin+'/#'+S.share,t='See my trading journal in RJ Trade Journal. My share code: '+S.share;if(navigator.share)navigator.share({text:t,url:u}).catch(function(){});else copy(t+' '+u)}
 }
 function pushOff(){S.notes={};S.dirty={};S.prefsDirty=false;save('notes',S.notes);save('dirty',S.dirty);save('prefsDirty',false);resetLocal();location.reload()}
 $('cBox').onclick=codeAct;$('shBox').onclick=codeAct;
 var joining=false;
-function joinNow(v,msg){if(joining)return;joining=true;connect(v,msg).then(function(){joining=false},function(){joining=false})}
+function joinNow(v,msg){if(joining){if(!raw('rjtj_wait'))return;raw('rjtj_wait',null)}joining=true;connect(v,msg).then(function(){joining=false},function(){joining=false})}
 function autoJoin(el,msg){if(/^\d{3}\s?\d{3}$/.test(el.value.trim())){el.blur();joinNow(el.value,msg)}}
 $('wGo').onclick=function(){joinNow($('wCode').value,msgTo($('wMsg')))};
 $('wCode').oninput=function(){autoJoin(this,msgTo($('wMsg')))};
@@ -2090,6 +2145,8 @@ renderAll();
 setTimeout(function(){$('splash').classList.add('hide')},300);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
 var hc=tidyCode(location.hash);if(hc){try{history.replaceState(null,'',location.pathname)}catch(e){}welcome(hc)}else if(!ready()&&!S.demo)welcome();
+var bootMsg=raw('rjtj_msg');if(bootMsg){raw('rjtj_msg',null);if($('wel').classList.contains('on'))msgTo($('wMsg'))(bootMsg)}
+var wt=raw('rjtj_wait');if(wt&&!VIEW&&tidyCode(wt)){if(!hc&&!S.demo)welcome();joinNow(wt,msgTo($('wMsg')))}
 doSync(false).catch(function(){});
 // every 60s normally; every 20s from 5 min before a medium/high news until its result arrives (max 30 min after)
 function newsHot(){if(!S.ui.news||!S.ui.news.on)return false;var now=Date.now()/1000;
