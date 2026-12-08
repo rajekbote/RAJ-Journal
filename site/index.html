@@ -477,15 +477,16 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
 #wel ol{margin:14px 0 0;padding:14px 14px 14px 34px;background:var(--card);border:1px solid var(--line);border-radius:16px;font-size:13.5px;line-height:1.55;color:var(--muted)}
 .codebox{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:13px;padding:11px 13px;margin:10px 0;font-weight:800;letter-spacing:.04em;font-size:15px}
 .codebox span{flex:1;min-width:0;-webkit-user-select:text;user-select:text}
+#syncTxt,#tdayTxt{white-space:nowrap}@media (max-width:420px){.top{gap:8px!important}#syncBtn{padding-left:10px;padding-right:10px}#tdayTxt{font-size:11.5px}}
 .small{font-size:12.5px;line-height:1.5;color:var(--muted)}
 </style>
 </head>
 <body>
 <div id="splash"><div class="logo" role="img" aria-label="RJ Trade Journal"></div></div>
-<div id="wel"><div class="in"><div class="logo" role="img" aria-label="RJ Trade Journal"></div><h2><span class="rjc"><i>R</i><i>J</i></span> Trade Journal</h2><p>Type the code shown on your MT5 chart.<br>Only you can see your trades.</p>
-<input class="codein" id="wCode" placeholder="RJ-XXXX-XXXX-XXXX" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Your code"><div class="msg" id="wMsg"></div>
-<button class="btn" id="wGo">Open my journal</button><button class="lnk" id="wDemo">Just look around (demo)</button>
-<ol><li>Put the <b>RJ Trade Journal</b> EA on any MT5 chart.</li><li>Your code appears at the bottom of its panel.</li><li>Type it here once on each phone.</li></ol></div></div>
+<div id="wel"><div class="in"><div class="logo" role="img" aria-label="RJ Trade Journal"></div><h2><span class="rjc"><i>R</i><i>J</i></span> Trade Journal</h2><p>Type the 6 numbers shown on your MT5 chart.<br>Only you can see your trades.</p>
+<input class="codein" id="wCode" inputmode="numeric" autocomplete="one-time-code" placeholder="000 000" maxlength="20" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="6 numbers from your MT5 chart"><div class="msg" id="wMsg"></div>
+<button class="btn" id="wGo">Connect</button><button class="lnk" id="wSh" style="padding-bottom:0">I have a share code</button><button class="lnk" id="wDemo">Just look around (demo)</button>
+<ol><li>Put the <b>RJ Trade Journal</b> EA on any MT5 chart.</li><li>In MT5: Tools → Options → Expert Advisors. Tick <b>Allow WebRequest</b> and add <b>https://goldpnl.netlify.app</b> <button class="btn2" id="wCopy" style="padding:4px 10px;font-size:12px">Copy</button></li><li>Type the 6 numbers from the panel. You only do it once.</li></ol></div></div>
 <div id="ptr">↓ Pull to sync</div>
 <div class="wrap">
 
@@ -661,6 +662,15 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
 
   <!-- SETTINGS -->
   <section class="page" id="p-set">
+    <div class="sgh">Sync</div>
+    <div class="card">
+      <div class="sec"><span class="ic">🔗</span><div class="h2">My journal</div></div>
+      <div id="cBox" style="margin-top:10px"></div>
+      <div style="margin-top:12px">
+      <div class="field" id="acctField" style="display:none"><div class="lbl">Account</div><select id="sAcct"></select></div>
+      <div id="sDiag" style="margin-top:12px"></div>
+      </div>
+    </div>
     <div class="sgh">Display</div>
     <div class="card">
       <div class="sec"><span class="ic">🎨</span><div class="h2">Appearance</div></div>
@@ -678,21 +688,6 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
         <p class="mut" style="font-size:12px;line-height:1.5">News comes from MT5's economic calendar via the sync EA. Which currencies are sent is set in the EA input <b>InpNewsCurrencies</b>.</p>
       </div>
     </div>
-    <div class="sgh">Sync</div>
-    <div class="card">
-      <div class="sec"><span class="ic">🔗</span><div class="h2">My journal</div></div>
-      <div id="cBox" style="margin-top:10px"></div>
-      <div style="margin-top:12px">
-      <div id="oldBox">
-      <div class="field"><div class="lbl">Google sync link (old way)</div><input id="sUrl" autocapitalize="off" autocorrect="off"></div>
-      <div class="field"><div class="lbl">Secret key</div><input id="sKey" type="password" autocapitalize="off" autocorrect="off"></div>
-      <div class="row"><button class="btn2" id="sSave">Save &amp; sync</button><button class="btn2" id="sTest">Test</button></div>
-      <div class="mut" id="sMsg" style="font-size:13px;margin:10px 0"></div>
-      </div>
-      <div class="field" id="acctField" style="display:none"><div class="lbl">Account</div><select id="sAcct"></select></div>
-      <div id="sDiag" style="margin-top:12px"></div>
-      </div>
-    </div>
     <div class="sgh">Privacy &amp; sharing</div>
     <div class="card"><div class="sec"><span class="ic">🔒</span><div class="h2">Who can see my trades</div></div><div id="shBox" style="margin-top:8px"></div></div>
     <div class="sgh">Data</div>
@@ -706,7 +701,7 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
       </div>
       <p class="mut" style="font-size:12px;margin-top:10px;line-height:1.5">Trades come from MT5. Notes, tags, checklist, goals, rules and EA names are backed up automatically. % return = PnL ÷ (balance at start + deposits in that period).</p>
     </div>
-    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 33</p>
+    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 34</p>
   </section>
 </div>
 
@@ -906,7 +901,7 @@ function lateMin(){return cloud()?12:5}
 function tidyCode(c){c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return /^(RJ|SH)[2-9A-HJKMNP-Z]{12}$/.test(c)?c.slice(0,2)+'-'+c.slice(2,6)+'-'+c.slice(6,10)+'-'+c.slice(10):''}
 function api(code,q,body){var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},25000),o={method:body?'POST':'GET',headers:{'x-code':code},cache:'no-store',signal:ctl?ctl.signal:undefined};
   if(body){o.headers['content-type']='application/json';o.body=JSON.stringify(body)}
-  return fetch(API+(q||''),o).then(function(r){return r.json().catch(function(){throw new Error('No connection')})}).then(function(j){clearTimeout(tm);if(!j.ok)throw new Error(j.error==='wrong code'?'That code was not found':j.error==='sharing is off'?'Sharing was turned off':j.error==='try again'?'Busy, try again':j.error||'Error');return j},function(e){clearTimeout(tm);throw e.name==='AbortError'?new Error('Timed out'):e})}
+  return fetch(API+(q||''),o).then(function(r){return r.json().catch(function(){throw new Error('No connection')})}).then(function(j){clearTimeout(tm);if(!j.ok)throw new Error(j.error==='wrong code'?'That code was not found':j.error==='sharing is off'?'Sharing was turned off':j.error==='wrong number'?'Those numbers didn\'t work. Check your MT5 chart for new ones.':j.error==='too many tries'?'Too many tries. Wait 10 minutes.':j.error==='try again'?'Busy, try again':j.error||'Error');return j},function(e){clearTimeout(tm);throw e.name==='AbortError'?new Error('Timed out'):e})}
 function fnv(t){var h=2166136261;t=String(t);for(var i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619)>>>0;return String(h||1)}
 function markDirty(k){S.dirty[k]=1;save('dirty',S.dirty)}
 function markPrefs(){S.prefsU=Date.now();S.prefsDirty=true;save('prefsU',S.prefsU);save('prefsDirty',true)}
@@ -938,7 +933,7 @@ function syncLabel(){
   if(S.demo){setSync('','Demo');return}
   if(!ready()){setSync('','Not set up');return}
   var m=eaAgeMin();
-  if(m!=null&&m>=lateMin()){setSync('err','MT5 '+(m<60?m+'m':Math.round(m/60)+'h')+' ago');return}
+  if(m!=null&&m>=lateMin()){setSync('err','MT5 '+(m<60?m+'m':Math.round(m/60)+'h'));return}
   setSync(S.lastSync?'ok':'',S.lastSync?ago(S.lastSync):'Tap to sync');
 }
 function fetchJson(url){
@@ -1709,7 +1704,6 @@ function shareReport(){
 
 /* ---------- settings ---------- */
 function renderSettings(){
-  if(document.activeElement!==$('sUrl')&&document.activeElement!==$('sKey')){$('sUrl').value=S.cfg.url||'';$('sKey').value=S.cfg.key||''}
   renderCode();
   var D=data(),last=D.list.length?D.list[D.list.length-1]:null,em=eaAgeMin();
   var rows=[['App last checked',S.lastSync?ago(S.lastSync):'never'],['MT5 last sent',em==null?'unknown':(em<1?'just now':em+' min ago'),em!=null&&em>=lateMin()],['Trades on phone',D.list.length],['Newest trade',last?new Date(last.utc*1000).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—']];
@@ -1726,13 +1720,21 @@ function renderSettings(){
 }
 
 /* ---------- codes and sharing ---------- */
-function welcome(code){$('wel').classList.add('on');$('wMsg').textContent='';$('wCode').value=code||''}
+var SITE='https://goldpnl.netlify.app',pend=null;
+function PININ(id){return '<input class="codein" id="'+id+'" inputmode="numeric" autocomplete="one-time-code" placeholder="000 000" maxlength="20" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="6 numbers from your MT5 chart" style="margin-top:10px">'}
+function shareIn(on){var w=$('wCode');w.setAttribute('inputmode',on?'text':'numeric');w.placeholder=on?'SH-XXXX-XXXX-XXXX':'000 000';$('wSh').textContent=on?'Use 6 numbers instead':'I have a share code'}
+function welcome(code){$('wel').classList.add('on');$('wMsg').textContent='';$('wCode').value=code||'';shareIn(!!code)}
 function resetLocal(){S.trades={};S.accounts=[];S.lastSync=0;S.demo=false;S.news={};S.newsTime=0;S.jInit=false;S.jTime=0;S.sTime=0;
   ['trades','accounts','lastSync','demo','news','newsTime','jInit','jTime','sTime'].forEach(function(k){save(k,S[k])})}
 // connect this phone to a code. Trades already on the phone from the old sync are kept.
 function connect(code,msg){
-  var c=tidyCode(code);
-  if(!c){msg('Check the code. It looks like RJ-XXXX-XXXX-XXXX.',1);return Promise.resolve(false)}
+  var c=tidyCode(code),pin=String(code||'').replace(/\s/g,'');
+  if(!c&&/^\d{6}$/.test(pin)){
+    if(VIEW){msg('Go back to your own journal first.',1);return Promise.resolve(false)}
+    if(pend&&pend.pin===pin)return connect(pend.code,msg);
+    msg('Checking…');
+    return api('','',{type:'redeem',pin:pin}).then(function(j){pend={pin:pin,code:j.code};return connect(j.code,msg)}).catch(function(e){msg(e.message||'Could not connect',1);return false})}
+  if(!c){msg(/[a-z]/i.test(pin)?'That code is not right. Check it and try again.':'Type all 6 numbers from your MT5 chart.',1);return Promise.resolve(false)}
   msg('Checking…');
   return api(c,'?since=4000000000').then(function(){
     if(c.slice(0,2)==='SH'){addView(c);return true}
@@ -1744,7 +1746,7 @@ function connect(code,msg){
     return step.then(function(){
       if(cloud())for(var d in S.notes)delete S.notes[d];   // a different journal: never mix notes
       if(cloud()){S.dirty={};S.prefsDirty=false;save('notes',S.notes);save('dirty',S.dirty);save('prefsDirty',false)}
-      S.cfg.code=c;S.cfg.login='';resetLocal();save('cfg',S.cfg);invalidate();renderAll();$('wel').classList.remove('on');
+      S.cfg={url:'',key:'',login:'',code:c};pend=null;resetLocal();save('cfg',S.cfg);invalidate();renderAll();$('wel').classList.remove('on');
       return doSync(true).catch(function(){}).then(function(){go('cal');return true})})
   }).catch(function(e){msg(e.message||'Could not connect',1);return false})
 }
@@ -1756,16 +1758,17 @@ function dropView(c){raw('rjtj_views',JSON.stringify(views().filter(function(x){
   try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('rjsh_'+c+'_')===0)localStorage.removeItem(k)})}catch(e){}
   if(VIEW===c)openView('');else renderSettings()}
 function copy(t){var ok=function(){toast('Copied')};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,function(){toast(t)});else toast(t)}
-var showMine=false,cKey='';
+var cKey='';
 function renderCode(){
   var act=document.activeElement;if(act&&(act.id==='cIn'||act.id==='vIn'))return;
-  var key=[S.cfg.code,S.share,VIEW,showMine,S.demo,raw('rjtj_views')].join('|');if(key===cKey&&$('cBox').innerHTML)return;cKey=key;
+  var key=[S.cfg.code,S.share,VIEW,S.demo,raw('rjtj_views')].join('|');if(key===cKey&&$('cBox').innerHTML)return;cKey=key;
   var c=S.cfg.code||'',h='';
   if(VIEW)h='<p class="small">You are looking at a journal someone shared with you. You cannot change it.</p><button class="btn" data-a="home" style="margin-top:10px">Back to my journal</button>';
-  else if(cloud())h='<div class="codebox"><span class="num">'+(showMine?c:'RJ-••••-••••-'+c.slice(-4))+'</span><button class="btn2" data-a="peek">'+(showMine?'Hide':'Show')+'</button><button class="btn2" data-a="copy">Copy</button></div><p class="small"><b>Keep this code private.</b> Anyone who has it can open your journal. To show someone, use a share code below.</p><button class="btn2" data-a="off" style="margin-top:10px">Disconnect this phone</button>';
-  else h='<p class="small">'+(S.cfg.url&&S.cfg.key?'You are on the old Google sync. Enter the code from the new EA to switch. Your notes, goals and trades move with you.':'Type the code shown on your MT5 chart.')+'</p><input class="codein" id="cIn" placeholder="RJ-XXXX-XXXX-XXXX" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" style="margin-top:10px"><div class="cmsg" id="cMsg"></div><button class="btn" data-a="join">Connect</button>';
+  else if(cloud())h='<div class="codebox"><span class="pos" style="letter-spacing:0">✓ Connected</span><button class="btn2" data-a="off">Disconnect</button></div>';
+  else h='<p class="small">Type the 6 numbers shown on your MT5 chart.</p>'+PININ('cIn')+'<div class="cmsg" id="cMsg"></div><button class="btn" data-a="join">Connect</button>';
+  if(!VIEW)h+='<div class="lbl" style="margin:18px 0 0">MT5 web address</div><div class="codebox" style="letter-spacing:0"><span style="font-size:13.5px">'+SITE+'</span><button class="btn2" data-a="site">Copy</button></div><p class="small">In MT5: Tools → Options → Expert Advisors. Tick <b>Allow WebRequest for listed URL</b> and paste this address.</p>';
   $('cBox').innerHTML=h;
-  $('oldBox').style.display=!cloud()&&S.cfg.url?'block':'none';$('dDel').style.display=cloud()&&!VIEW?'':'none';
+  $('dDel').style.display=cloud()&&!VIEW?'':'none';
   var v=views(),x='';
   if(cloud()&&!VIEW){x=S.share?'<p class="small">Sharing is <b class="pos">on</b>. People with this code can see your trades, deposits and balance, but not your notes or goals.</p><div class="codebox"><span class="num">'+esc(S.share)+'</span><button class="btn2" data-a="send">Send</button></div><button class="btn2" data-a="unshare" style="color:var(--loss)">Stop sharing</button>'
     :'<p class="small">🔒 <b>Only you.</b> Nobody else who uses this app can see your trades unless you share them.</p><button class="btn2" data-a="share" style="margin-top:10px">Create a share code</button>'}
@@ -1775,16 +1778,23 @@ function renderCode(){
   $('shBox').innerHTML=x;
 }
 function codeAct(e){var b=e.target.closest('button[data-a]');if(!b)return;var a=b.getAttribute('data-a'),c=b.getAttribute('data-c'),again=function(){cKey='';renderSettings()};
-  if(a==='home')openView('');else if(a==='peek'){showMine=!showMine;again()}else if(a==='copy')copy(S.cfg.code);
-  else if(a==='join')connect($('cIn').value,msgTo($('cMsg')));else if(a==='add'){var vc=tidyCode($('vIn').value);if(vc.slice(0,2)!=='SH')msgTo($('vMsg'))('A share code starts with SH.',1);else connect(vc,msgTo($('vMsg')))}
+  if(a==='home')openView('');else if(a==='site')copy(SITE);
+  else if(a==='join')joinNow($('cIn').value,msgTo($('cMsg')));else if(a==='add'){var vc=tidyCode($('vIn').value);if(vc.slice(0,2)!=='SH')msgTo($('vMsg'))('A share code starts with SH.',1);else connect(vc,msgTo($('vMsg')))}
   else if(a==='view')openView(c);else if(a==='drop')dropView(c);
-  else if(a==='off'){if(confirm('Disconnect this phone? Your journal stays online. You need your code to open it again.')){var old=S.cfg;S.cfg={url:old.url||'',key:old.key||'',login:''};save('cfg',S.cfg);pushOff()}}
+  else if(a==='off'){if(confirm('Disconnect this phone? Your journal stays online. To connect again, tap Connect phone or Add phone on your MT5 chart.')){var old=S.cfg;S.cfg={url:old.url||'',key:old.key||'',login:''};save('cfg',S.cfg);pushOff()}}
   else if(a==='share'||a==='unshare'){b.disabled=true;api(S.cfg.code,'',{type:a}).then(function(j){S.share=j.share||'';again();toast(a==='share'?'Share code ready':'Sharing stopped')}).catch(function(x){b.disabled=false;toast(x.message)})}
   else if(a==='send'){var u=location.origin+'/#'+S.share,t='See my trading journal in RJ Trade Journal. My share code: '+S.share;if(navigator.share)navigator.share({text:t,url:u}).catch(function(){});else copy(t+' '+u)}
 }
 function pushOff(){S.notes={};S.dirty={};S.prefsDirty=false;save('notes',S.notes);save('dirty',S.dirty);save('prefsDirty',false);resetLocal();location.reload()}
 $('cBox').onclick=codeAct;$('shBox').onclick=codeAct;
-$('wGo').onclick=function(){connect($('wCode').value,msgTo($('wMsg')))};
+var joining=false;
+function joinNow(v,msg){if(joining)return;joining=true;connect(v,msg).then(function(){joining=false},function(){joining=false})}
+function autoJoin(el,msg){if(/^\d{3}\s?\d{3}$/.test(el.value.trim())){el.blur();joinNow(el.value,msg)}}
+$('wGo').onclick=function(){joinNow($('wCode').value,msgTo($('wMsg')))};
+$('wCode').oninput=function(){autoJoin(this,msgTo($('wMsg')))};
+$('cBox').addEventListener('input',function(e){if(e.target.id==='cIn')autoJoin(e.target,msgTo($('cMsg')))});
+$('wSh').onclick=function(){$('wCode').value='';shareIn($('wCode').getAttribute('inputmode')==='numeric');$('wCode').focus()};
+$('wCopy').onclick=function(){copy(SITE)};
 $('wCode').onkeydown=function(e){if(e.key==='Enter')$('wGo').click()};
 $('wDemo').onclick=function(){$('wel').classList.remove('on');if(!ready()&&!S.demo)$('dDemo').click()};
 $('dDel').onclick=function(){if(!confirm('Delete all your trades, notes and goals from this app for good? Your MT5 account is not affected.'))return;
@@ -1903,18 +1913,6 @@ $('nImp').onclick=function(e){var b=e.target.closest('button');if(!b)return;var 
 $('nCur').oninput=function(){S.ui.news.cur=this.value.toUpperCase();save('ui',S.ui);invalidate();renderCal();renderBanners()};
 $('repBtn').onclick=openReport;
 $('sAcct').onchange=function(){S.cfg.login=this.value;save('cfg',S.cfg);renderAll()};
-function readCfg(){return {url:$('sUrl').value.trim(),key:$('sKey').value.trim()}}
-$('sTest').onclick=function(){var c=readCfg();if(!c.url||!c.key){$('sMsg').textContent='Enter URL and key first.';return}
-  $('sMsg').textContent='Testing…';
-  fetchJson(c.url+(c.url.indexOf('?')<0?'?':'&')+'key='+encodeURIComponent(c.key)+'&since='+Math.floor(Date.now()/1000)).then(function(j){
-    $('sMsg').innerHTML=j.ok?'<span class="pos">✓ Connected.</span> '+(j.accounts||[]).length+' account(s) found.':'<span class="neg">✗ '+esc(j.error||'Error')+'</span>'+(j.error==='bad key'?' — key doesn\'t match SECRET in Apps Script.':'');
-  }).catch(function(e){$('sMsg').innerHTML='<span class="neg">✗ '+esc(e.message)+'</span> — check the URL ends in /exec and access is "Anyone".'})};
-$('sSave').onclick=function(){var c=readCfg();if(!c.url||!c.key){$('sMsg').textContent='Enter URL and key first.';return}
-  var changed=c.url!==S.cfg.url||!S.lastSync;
-  if(S.demo||changed){S.trades={};S.accounts=[];S.lastSync=0;S.demo=false;save('demo',false);save('trades',{});S.cfg.login='';S.news={};S.newsTime=0;save('news',{});save('newsTime',0);
-    S.jInit=false;S.jTime=0;save('jInit',false);save('jTime',0)}
-  S.cfg.url=c.url;S.cfg.key=c.key;save('cfg',S.cfg);$('sMsg').textContent='Saved. Syncing…';
-  doSync(true).then(function(){$('sMsg').innerHTML='<span class="pos">✓ Synced.</span>';go('cal')}).catch(function(e){$('sMsg').innerHTML='<span class="neg">✗ '+esc(e.message)+'</span>'})};
 function makeDemoNews(){
   var N=[[3,'Non-Farm Payrolls','K'],[3,'CPI m/m','%'],[3,'FOMC Statement',''],[3,'Fed Chair Powell Speaks',''],[2,'ISM Manufacturing PMI',''],[2,'Retail Sales m/m','%'],[2,'Unemployment Claims','K'],[2,'PPI m/m','%'],[1,'Crude Oil Inventories','M'],[1,'Consumer Credit m/m','B'],[1,'10-y Bond Auction','%']],out={},id=1,now=new Date();now.setHours(0,0,0,0);
   for(var d=-40;d<=14;d++){var day=new Date(now);day.setDate(now.getDate()+d);if(day.getDay()===0||day.getDay()===6)continue;

@@ -5,6 +5,8 @@ import { createHash, randomInt } from "node:crypto";
 const ALPHA = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 export const MAX_JOURNALS = 30; // protects the hosting allowance
 const MAX_BODY = 1_500_000;
+const PAIR_MS = 600_000; // the six numbers shown on the chart last 10 minutes and work once
+const MAX_TRIES = 30, MAX_TRIES_IP = 10; // guesses allowed per 10 minutes, everyone together and per connection
 
 export const tidyCode = (c) => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const isCode = (c) => /^(RJ|SH)[2-9A-HJKMNP-Z]{12}$/.test(c);
@@ -92,6 +94,29 @@ export function makeHandler(store, now = () => Date.now()) {
           return reply({ ok: true, code: showCode(c) });
         }
 
+        if (b.type === "redeem") { // a phone types the six numbers and gets the journal's code
+          const pin = String(b.pin ?? "").replace(/\D/g, "");
+          if (pin.length !== 6) return fail("wrong number", 404);
+          const who = createHash("sha256").update("ip|" + (req.headers.get("x-nf-client-connection-ip") || "")).digest("hex").slice(0, 12);
+          let ok = false;
+          await edit("tries", () => ({ slot: 0, n: 0, ip: {} }), (t) => {
+            const slot = Math.floor(now() / PAIR_MS);
+            if (t.slot !== slot) { t.slot = slot; t.n = 0; t.ip = {}; }
+            ok = t.n < MAX_TRIES && (t.ip[who] || 0) < MAX_TRIES_IP;
+            if (!ok) return false;
+            t.n++; t.ip[who] = (t.ip[who] || 0) + 1;
+          });
+          if (!ok) return fail("too many tries", 429);
+          const key = `pair/${pin}`, p = await get(key);
+          if (!p) return fail("wrong number", 404);
+          let won = false;
+          await edit(key, () => null, (x) => { won = !x.used && x.exp > now(); if (!won) return false; x.used = true; });
+          await store.delete(key);
+          if (!won) return fail("wrong number", 404);
+          const m = await edit(`${hash(p.code)}/meta`, () => null, (x) => { x.pair = null; x.linked = true; });
+          return m ? reply({ ok: true, code: showCode(p.code) }) : fail("wrong number", 404);
+        }
+
         if (!isCode(code) || !code.startsWith("RJ")) return fail("wrong code", 401);
         const id = hash(code), metaKey = `${id}/meta`, meta = await get(metaKey);
         if (!meta) return fail("wrong code", 401);
@@ -108,6 +133,22 @@ export function makeHandler(store, now = () => Date.now()) {
             m.accounts[login] = { login, account: txt(a.label, 30), server: txt(a.server, 40), currency: txt(a.currency, 6), balance: num(a.balance), equity: num(a.equity), floating: num(a.floating), lastSync: new Date(now()).toISOString() };
           });
           return reply({ ok: true, linked: !!meta.linked });
+        }
+        if (b.type === "pair") { // the EA asks for six numbers to show. auto: only if no phone is connected yet; check: never makes new ones
+          const show = (p, linked) => reply({ ok: true, pin: p ? p.pin : "", ttl: p ? String(Math.max(0, Math.round((p.exp - now()) / 1000))) : "0", linked });
+          if (b.mode === "auto" && meta.linked) return show(null, true);
+          if (meta.pair && meta.pair.exp > now() + (b.mode === "check" ? 0 : 30000)) return show(meta.pair, !!meta.linked);
+          if (b.mode === "check") return show(null, !!meta.linked);
+          const { blobs } = await store.list({ prefix: "pair/" });
+          for (const x of blobs) { const p = await get(x.key); if (p && p.exp < now()) await store.delete(x.key); }
+          for (let i = 0; i < 6; i++) {
+            const pair = { pin: String(randomInt(1_000_000)).padStart(6, "0"), exp: now() + PAIR_MS };
+            const r = await store.setJSON(`pair/${pair.pin}`, { code, exp: pair.exp }, { onlyIfNew: true });
+            if (!r.modified) continue;
+            await edit(metaKey, none, (m) => { m.pair = pair; });
+            return show(pair, !!meta.linked);
+          }
+          throw new Error("busy");
         }
         if (b.type === "import") { // the phone hands over history it already had
           const list = (Array.isArray(b.trades) ? b.trades : []).slice(0, 500).map((t) => cleanTrade(t, dig(t.login) || "1")).filter(Boolean);
@@ -149,6 +190,7 @@ export function makeHandler(store, now = () => Date.now()) {
         }
         if (b.type === "delete") {
           if (meta.share) await store.delete(`share/${hash(tidyCode(meta.share))}`);
+          if (meta.pair) await store.delete(`pair/${meta.pair.pin}`);
           const { blobs } = await store.list({ prefix: `${id}/` });
           for (const x of blobs) if (x.key !== metaKey) await store.delete(x.key);
           await store.delete(metaKey);
