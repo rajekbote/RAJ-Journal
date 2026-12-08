@@ -1,6 +1,5 @@
-# RAJ Journal
+# RJ Trade Journal
 
-Phone PnL journal app (PWA). Netlify auto-deploys this repo on every push to `main`.
-No secrets are stored here — the sync key is entered in the app Settings on the phone.
+Phone and PC trading journal. `site/` is the app. `netlify/` is the private sync service.
 
-Updates are pushed here and Netlify publishes them automatically.
+Each person's journal opens with their own random code, created by the MT5 EA. Only a hash of the code is stored. Nothing personal and no keys are kept in this repository.

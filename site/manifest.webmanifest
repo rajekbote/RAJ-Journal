@@ -1,6 +1,6 @@
 {
-  "name": "RAJ Trade Journal",
-  "short_name": "RAJ Journal",
+  "name": "RJ Trade Journal",
+  "short_name": "RJ Journal",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

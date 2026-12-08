@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="RAJ Journal">
+<meta name="apple-mobile-web-app-title" content="RJ Journal">
 <meta name="theme-color" content="#0a0b0f">
-<title>RAJ Trade Journal</title>
+<title>RJ Trade Journal</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-180.png">
@@ -61,7 +61,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select{font-size:16px;-webkit-user-select:text;user-select:text}
 #splash{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:60;transition:opacity .35s}
 #splash.hide{opacity:0;pointer-events:none}
-#splash .logo{width:86px;height:86px;border-radius:26px;font-size:32px;box-shadow:0 20px 60px rgba(240,195,90,.28)}
+#splash .logo{width:86px;height:86px;border-radius:26px;font-size:32px;box-shadow:0 20px 60px rgba(139,61,255,.35)}
 #ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translate(-50%,-80px);z-index:15;background:var(--card);border:1px solid var(--line2);border-radius:99px;padding:8px 14px;font-size:12px;font-weight:700;color:var(--muted);box-shadow:var(--shadow);pointer-events:none}
 .ck{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line);width:100%;text-align:left;font-size:14px}
 .ck:last-child{border:0}
@@ -149,7 +149,8 @@ html,body{overflow-anchor:none}
 .rec>button,.rec>div{background:var(--card2);border-radius:14px;padding:10px 11px;text-align:left;width:100%}
 .rec b{display:block;font-size:18px;font-weight:800;margin-top:2px}
 .rec small{display:block;font-size:11px;color:var(--muted);margin-top:2px;line-height:1.35}
-.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:grid;place-items:center;color:#1a1405;font-weight:800;font-size:13px;letter-spacing:-.02em}
+.rjc i{font-style:normal;font-weight:900}.rjc i:first-child{color:#ff4d8d}.rjc i:last-child{color:#22a6f2}
+.logo{width:34px;height:34px;flex:none;border-radius:11px;background:linear-gradient(135deg,#ff3d77 0%,#ff8a1f 32%,#12b886 62%,#2f7bff 82%,#8b3dff 100%);display:grid;place-items:center;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35);font-weight:900;font-size:13px;letter-spacing:-.02em}
 .top h1{font-size:18px;font-weight:800;letter-spacing:-.02em}
 .top small{display:block;font-size:11px;color:var(--muted);font-weight:500}
 .sync{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);padding:6px 11px;line-height:1.15;text-align:left;border-radius:99px;background:var(--card);border:1px solid var(--line)}
@@ -461,17 +462,37 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
 /* settings groups */
 .sgh{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:18px 4px 8px}
 .sgh:first-child{margin-top:4px}
+.top h1{white-space:nowrap}@media (max-width:420px){.top h1{font-size:15.5px}}
+#wel{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;overflow:auto;padding:calc(env(safe-area-inset-top) + 24px) 22px calc(env(safe-area-inset-bottom) + 24px)}
+#wel.on{display:grid;place-items:center}
+#wel .in{width:100%;max-width:370px}
+#wel .logo{width:78px;height:78px;border-radius:24px;font-size:30px;margin:0 auto 14px}
+#wel h2{font-size:27px;font-weight:800;letter-spacing:-.03em;text-align:center}
+#wel p{color:var(--muted);font-size:14.5px;line-height:1.5;text-align:center;margin:8px 0 22px}
+.codein{font-size:19px!important;font-weight:700;text-align:center;letter-spacing:.06em;text-transform:uppercase;padding:14px!important}
+#wel .btn{width:100%;padding:15px;font-size:16px;margin-top:10px}
+#wel .lnk{display:block;width:100%;text-align:center;padding:14px;color:var(--muted);font-weight:600;font-size:14px}
+#wel .msg,.cmsg{min-height:20px;font-size:13px;margin-top:9px;line-height:1.45}
+#wel .msg{text-align:center}
+#wel ol{margin:14px 0 0;padding:14px 14px 14px 34px;background:var(--card);border:1px solid var(--line);border-radius:16px;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.codebox{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:13px;padding:11px 13px;margin:10px 0;font-weight:800;letter-spacing:.04em;font-size:15px}
+.codebox span{flex:1;min-width:0;-webkit-user-select:text;user-select:text}
+.small{font-size:12.5px;line-height:1.5;color:var(--muted)}
 </style>
 </head>
 <body>
 <div id="splash"><div class="logo">RJ</div></div>
+<div id="wel"><div class="in"><div class="logo">RJ</div><h2><span class="rjc"><i>R</i><i>J</i></span> Trade Journal</h2><p>Type the code shown on your MT5 chart.<br>Only you can see your trades.</p>
+<input class="codein" id="wCode" placeholder="RJ-XXXX-XXXX-XXXX" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Your code"><div class="msg" id="wMsg"></div>
+<button class="btn" id="wGo">Open my journal</button><button class="lnk" id="wDemo">Just look around (demo)</button>
+<ol><li>Put the <b>RJ Trade Journal</b> EA on any MT5 chart.</li><li>Your code appears at the bottom of its panel.</li><li>Type it here once on each phone.</li></ol></div></div>
 <div id="ptr">↓ Pull to sync</div>
 <div class="wrap">
 
   <header id="hdr">
   <div class="top">
     <div class="logo">RJ</div>
-    <div style="min-width:0"><h1>RAJ Journal</h1><span class="tday num" id="tdayTxt"><span class="mut">Today —</span></span><small id="acctName" style="display:none"></small></div>
+    <div style="min-width:0"><h1><span class="rjc"><i>R</i><i>J</i></span> Trade Journal</h1><span class="tday num" id="tdayTxt"><span class="mut">Today —</span></span><small id="acctName" style="display:none"></small></div>
     <div class="sp"></div>
     <button class="ring" id="goalRing" aria-label="Today's goal"></button>
     <button class="sync" id="syncBtn"><span class="dot" id="dot"></span><span id="syncTxt">Not set up</span></button>
@@ -571,7 +592,7 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
   <!-- NEWS -->
   <section class="page" id="p-news">
     <div class="card">
-      <div class="row"><div class="sec" style="margin:0"><span class="ic">📰</span><div class="h2">Economic news</div></div><div class="sp"></div><span class="mut" style="font-size:11px">your time · gold signal</span></div>
+      <div class="row"><div class="sec" style="margin:0"><span class="ic">📰</span><div class="h2">Economic news</div></div><div class="sp"></div><span class="mut" style="font-size:11px">your time · gold signal is not advice</span></div>
       <div id="hNews">
         <div class="fchips" id="nF"><button data-nr="7" class="on">Next 7 days</button><button data-nr="today">Today</button><button data-nr="past">Past 7 days</button></div>
         <div id="nList"></div>
@@ -595,8 +616,8 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
       <div class="field"><div class="lbl">Floating loss alert</div><div class="row"><input id="gFL" type="number" inputmode="decimal" placeholder="e.g. 20"><div class="seg uSeg" data-gu="flU"><button data-u="$">$</button><button data-u="%">%</button></div></div><div class="ghint" id="gFLH"></div></div>
       <div class="field"><div class="lbl">Revenge trade window (minutes after a loss)</div><input id="gRV" type="number" inputmode="numeric" placeholder="15"></div>
       <div class="field"><div class="lbl">Max lot per $1,000 balance (risk check)</div><input id="gLP" type="number" inputmode="decimal" step="0.01" placeholder="0.10"></div>
-      <div class="field"><div class="lbl">Your spread per symbol (price units)</div><input id="gSP" autocapitalize="characters" placeholder="XAUUSD 0.168, BTCUSD 4.48"><div class="ghint">Gold 4000.000 / 4000.168 → 0.168 (= $16.80 per lot)</div></div>
-      <div class="field"><div class="lbl">Your losing hours (your time, e.g. 12-16, 17-19)</div><input id="gDH" placeholder="12-16, 17-19"><div class="ghint">Used for the discipline score and the header warning. Leave empty to turn off.</div></div>
+      <div class="field"><div class="lbl">Your spread per symbol (price units)</div><input id="gSP" autocapitalize="characters" placeholder="XAUUSD 0.20"><div class="ghint">Gold 4000.00 / 4000.20 → 0.20 (= $20 per lot)</div></div>
+      <div class="field"><div class="lbl">Your losing hours (your time, e.g. 9-11)</div><input id="gDH" placeholder="9-11"><div class="ghint">Used for the discipline score and the header warning. Leave empty to turn off.</div></div>
       <button class="btn" id="gSave">Save</button>
       </div>
     </div>
@@ -659,16 +680,21 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
     </div>
     <div class="sgh">Sync</div>
     <div class="card">
-      <div class="sec"><span class="ic">🔗</span><div class="h2">MT5 Sync</div></div>
+      <div class="sec"><span class="ic">🔗</span><div class="h2">My journal</div></div>
+      <div id="cBox" style="margin-top:10px"></div>
       <div style="margin-top:12px">
-      <div class="field"><div class="lbl">Apps Script URL (…/exec)</div><input id="sUrl" autocapitalize="off" autocorrect="off"></div>
+      <div id="oldBox">
+      <div class="field"><div class="lbl">Google sync link (old way)</div><input id="sUrl" autocapitalize="off" autocorrect="off"></div>
       <div class="field"><div class="lbl">Secret key</div><input id="sKey" type="password" autocapitalize="off" autocorrect="off"></div>
+      <div class="row"><button class="btn2" id="sSave">Save &amp; sync</button><button class="btn2" id="sTest">Test</button></div>
+      <div class="mut" id="sMsg" style="font-size:13px;margin:10px 0"></div>
+      </div>
       <div class="field" id="acctField" style="display:none"><div class="lbl">Account</div><select id="sAcct"></select></div>
-      <div class="row"><button class="btn" id="sSave">Save &amp; sync</button><button class="btn2" id="sTest">Test</button></div>
-      <div class="mut" id="sMsg" style="font-size:13px;margin-top:10px"></div>
       <div id="sDiag" style="margin-top:12px"></div>
       </div>
     </div>
+    <div class="sgh">Privacy &amp; sharing</div>
+    <div class="card"><div class="sec"><span class="ic">🔒</span><div class="h2">Who can see my trades</div></div><div id="shBox" style="margin-top:8px"></div></div>
     <div class="sgh">Data</div>
     <div class="card">
       <div class="sec"><span class="ic">💾</span><div class="h2">Data</div></div>
@@ -676,15 +702,16 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
         <button class="btn2" id="dDemo">Load demo</button>
         <button class="btn2" id="dExport">Backup journal</button>
         <button class="btn2" id="dReset">Re-download trades</button>
+        <button class="btn2" id="dDel" style="color:var(--loss);display:none">Delete my online data</button>
       </div>
-      <p class="mut" style="font-size:12px;margin-top:10px;line-height:1.5">Trades come from your Google Sheet. Notes, tags, checklist, goals, rules and EA names are backed up to your Google Sheet automatically. % return = PnL ÷ (balance at start + deposits in that period).</p>
+      <p class="mut" style="font-size:12px;margin-top:10px;line-height:1.5">Trades come from MT5. Notes, tags, checklist, goals, rules and EA names are backed up automatically. % return = PnL ÷ (balance at start + deposits in that period).</p>
     </div>
-    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RAJ Journal · version 31 · auto-updated from GitHub</p>
+    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 32</p>
   </section>
 </div>
 
 <aside class="dside" id="dside">
-  <div class="brand"><div class="logo">RJ</div><b>RAJ Journal</b></div>
+  <div class="brand"><div class="logo">RJ</div><b><span class="rjc"><i>R</i><i>J</i></span> Trade Journal</b></div>
   <button data-p="ddash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Dashboard</button>
   <button data-p="dcal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
   <button data-p="dtrades"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Trades</button>
@@ -711,7 +738,10 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
 <script>
 (function(){
 "use strict";
-var LS='rajj_v1_';
+var LS='rajj_v1_',API='/api/journal';
+function raw(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null}
+var VIEW=raw('rjtj_view')||'';if(!/^SH-[0-9A-Z-]{14}$/.test(VIEW))VIEW='';   // journal someone shared with you
+if(VIEW)LS='rjsh_'+VIEW+'_';
 function load(k,d){try{var v=localStorage.getItem(LS+k);return v?JSON.parse(v):d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}}
 
@@ -724,10 +754,11 @@ var S={
   rules:load('rules',null),eaNames:load('eaNames',{}),prefsU:load('prefsU',0),jTime:load('jTime',0),
   dirty:load('dirty',{}),prefsDirty:load('prefsDirty',false),jInit:load('jInit',false),sTime:load('sTime',0)
 };
+if(VIEW){S.cfg.code=VIEW;S.demo=false}
 if(!S.rules)S.rules=[{id:'r1',t:'Checked high-impact news'},{id:'r2',t:'Stop loss on every trade'},{id:'r3',t:'Lot size within my limit'},{id:'r4',t:'Stayed under max trades'},{id:'r5',t:'No revenge trades'}];
 if(S.goals.lpk==null)S.goals.lpk=0.1;
-if(S.goals.spr==null)S.goals.spr='XAUUSD 0.168, BTCUSD 4.48';
-if(S.goals.dh==null)S.goals.dh='12-16, 17-19';
+if(S.goals.spr==null)S.goals.spr='';
+if(S.goals.dh==null)S.goals.dh='';
 if(!S.ui.magic)S.ui.magic='all';
 var hState={r:'m',s:'all',o:'all',q:'',lim:150},nRange='7',wifLim=null;
 if(S.goals.rvm==null)S.goals.rvm=15;
@@ -869,15 +900,24 @@ function dayDisc(k){var D=data();if(k in D.disc)return D.disc[k];var x=D.days[k]
   var kept=res.filter(function(r){return r.ok}).length;
   return D.disc[k]={score:Math.round(kept/res.length*100),rules:res,broke:res.filter(function(r){return !r.ok})}}
 function scCls(v){return v>=80?'pos':v>=50?'warn':'neg'}
+function cloud(){return !!S.cfg.code}
+function ready(){return cloud()||!!(S.cfg.url&&S.cfg.key)}
+function lateMin(){return cloud()?12:5}
+function tidyCode(c){c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return /^(RJ|SH)[2-9A-HJKMNP-Z]{12}$/.test(c)?c.slice(0,2)+'-'+c.slice(2,6)+'-'+c.slice(6,10)+'-'+c.slice(10):''}
+function api(code,q,body){var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},25000),o={method:body?'POST':'GET',headers:{'x-code':code},cache:'no-store',signal:ctl?ctl.signal:undefined};
+  if(body){o.headers['content-type']='application/json';o.body=JSON.stringify(body)}
+  return fetch(API+(q||''),o).then(function(r){return r.json().catch(function(){throw new Error('No connection')})}).then(function(j){clearTimeout(tm);if(!j.ok)throw new Error(j.error==='wrong code'?'That code was not found':j.error==='sharing is off'?'Sharing was turned off':j.error==='try again'?'Busy, try again':j.error||'Error');return j},function(e){clearTimeout(tm);throw e.name==='AbortError'?new Error('Timed out'):e})}
+function fnv(t){var h=2166136261;t=String(t);for(var i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619)>>>0;return String(h||1)}
 function markDirty(k){S.dirty[k]=1;save('dirty',S.dirty)}
 function markPrefs(){S.prefsU=Date.now();S.prefsDirty=true;save('prefsU',S.prefsU);save('prefsDirty',true)}
 function noteOf(k){var n=S.notes[k];if(!n)return {text:'',tags:[],check:{},u:0};if(!n.tags)n.tags=[];if(!n.check)n.check={};return n}
 function pushJournal(){
-  if(S.demo||!S.cfg.url||!S.cfg.key)return Promise.resolve();
+  if(S.demo||!ready()||VIEW)return Promise.resolve();
   var keys=Object.keys(S.dirty);if(!keys.length&&!S.prefsDirty)return Promise.resolve();
   var body={key:S.cfg.key,type:'journal',notes:keys.map(function(k){var n=noteOf(k);return {d:k,text:n.text||'',tags:n.tags,check:n.check,u:n.u||Date.now()}})};
   if(S.prefsDirty)body.prefs={u:S.prefsU,goals:S.goals,rules:S.rules,eaNames:S.eaNames};
-  return fetch(S.cfg.url,{method:'POST',body:JSON.stringify(body),redirect:'follow'}).then(function(r){return r.json()}).then(function(j){
+  if(cloud())delete body.key;
+  return (cloud()?api(S.cfg.code,'',body):fetch(S.cfg.url,{method:'POST',body:JSON.stringify(body),redirect:'follow'}).then(function(r){return r.json()})).then(function(j){
     if(!j.ok)throw new Error(j.error||'save failed');
     keys.forEach(function(k){delete S.dirty[k]});save('dirty',S.dirty);
     if(body.prefs){S.prefsDirty=false;save('prefsDirty',false)}
@@ -896,9 +936,9 @@ function eaAgeMin(){var a=account();if(!a||!a.lastSync)return null;var t=Date.pa
 function syncLabel(){
   if(syncing)return;
   if(S.demo){setSync('','Demo');return}
-  if(!S.cfg.url||!S.cfg.key){setSync('','Not set up');return}
+  if(!ready()){setSync('','Not set up');return}
   var m=eaAgeMin();
-  if(m!=null&&m>=5){setSync('err','MT5 '+(m<60?m+'m':Math.round(m/60)+'h')+' ago');return}
+  if(m!=null&&m>=lateMin()){setSync('err','MT5 '+(m<60?m+'m':Math.round(m/60)+'h')+' ago');return}
   setSync(S.lastSync?'ok':'',S.lastSync?ago(S.lastSync):'Tap to sync');
 }
 function fetchJson(url){
@@ -908,15 +948,18 @@ function fetchJson(url){
     .catch(function(e){clearTimeout(tm);throw e.name==='AbortError'?new Error('Timed out'):e});
 }
 function doSync(manual){
-  if(S.demo||!S.cfg.url||!S.cfg.key||syncing){if(manual&&!S.cfg.key)go('set');return Promise.resolve()}
+  if(S.demo||!ready()||syncing){if(manual&&!ready())welcome();return Promise.resolve()}
   syncing=true;setSync('busy','…');
   var maxUtc=0;for(var k in S.trades)if(S.trades[k].utc>maxUtc)maxUtc=S.trades[k].utc;
   // first sync after opening the app = full download (catches backfilled older trades); then quick incremental
   window.__rajN=(window.__rajN||0)+1;
-  var full=!window.__rajFull||window.__rajN%10===0,since=(!full&&maxUtc)?maxUtc-86400*2:0;
+  var full=cloud()?!(S.sTime&&Object.keys(S.trades).length):(!window.__rajFull||window.__rajN%10===0),since=(!full&&maxUtc)?maxUtc-86400*2:0;
   var useS=!full&&S.sTime>0;
-  var url=S.cfg.url+(S.cfg.url.indexOf('?')<0?'?':'&')+'key='+encodeURIComponent(S.cfg.key)+'&since='+since+(useS?'&ssince='+(S.sTime-180000):'')+(S.ui.news.on?'&news=1&nsince='+S.newsTime:'')+'&journal=1&jsince='+S.jTime;
-  return fetchJson(url).then(function(j){
+  var url=(cloud()?'?':S.cfg.url+(S.cfg.url.indexOf('?')<0?'?':'&')+'key='+encodeURIComponent(S.cfg.key)+'&')+'since='+since+(useS?'&ssince='+(S.sTime-180000):'')+(S.ui.news.on?'&news=1&nsince='+S.newsTime:'')+'&journal=1&jsince='+S.jTime;
+  var was=S.cfg.code;
+  return (cloud()?api(S.cfg.code,url):fetchJson(url)).then(function(j){
+    if(was!==S.cfg.code){syncing=false;return}
+    if(cloud()&&!VIEW)S.share=j.share||'';
     if(!j.ok)throw new Error(j.error||'Server error');
     var added=0;(j.trades||[]).forEach(function(t){if(!S.trades[t.ticket])added++;S.trades[t.ticket]=t});
     S.accounts=j.accounts||[];
@@ -928,7 +971,7 @@ function doSync(manual){
       S.jTime=j.journalTime||S.jTime;save('notes',S.notes);save('jTime',S.jTime)}
     if(j.prefs&&j.prefs.u>S.prefsU&&!S.prefsDirty){S.goals=j.prefs.goals||S.goals;S.rules=j.prefs.rules||S.rules;S.eaNames=j.prefs.eaNames||{};S.prefsU=j.prefs.u;
       save('goals',S.goals);save('rules',S.rules);save('eaNames',S.eaNames);save('prefsU',S.prefsU)}
-    if(j.journal&&!S.jInit){var now=Date.now();for(var nk in S.notes){if(!S.notes[nk].u)S.notes[nk].u=now;if(!j.journal.some(function(r){return r.d===nk}))S.dirty[nk]=1}
+    if(j.journal&&!VIEW&&!S.jInit){var now=Date.now();for(var nk in S.notes){if(!S.notes[nk].u)S.notes[nk].u=now;if(!j.journal.some(function(r){return r.d===nk}))S.dirty[nk]=1}
       if(!j.prefs){S.prefsDirty=true;if(!S.prefsU)S.prefsU=now}S.jInit=true;save('jInit',true);save('dirty',S.dirty);save('notes',S.notes)}
     if(S.cfg.login&&S.accounts.length&&!S.accounts.some(function(x){return String(x.login)===String(S.cfg.login)}))S.cfg.login='';   // selected account was removed
     if(!S.cfg.login&&S.accounts.length===1)S.cfg.login=String(S.accounts[0].login);
@@ -937,6 +980,7 @@ function doSync(manual){
     syncing=false;invalidate();renderAll();pushJournal();
     if(manual)toast(added?added+' new trade'+(added>1?'s':''):'Up to date');
   }).catch(function(e){
+    if(VIEW&&e.message==='Sharing was turned off'){alert('This journal is no longer shared with you.');dropView(VIEW);return}
     syncing=false;setSync('err','Failed');
     if(manual)toast('Sync failed: '+e.message);
     throw e;
@@ -996,9 +1040,10 @@ function renderHero(P){
 var alertsOpen=false,alertsY=0;
 function renderBanners(){
   var A=[],a=account(),D=data(),t=D.days[dk(new Date())];
-  if(S.demo)A.push({c:'gold',h:'✨ Demo data — connect MT5 in Settings'});
+  if(VIEW)A.push({c:'gold',p:0,go:'set',h:'👀 Viewing a shared journal — go back in Settings'});
+  if(S.demo)A.push({c:'gold',h:'✨ Demo data — enter your code in Settings'});
   var em=S.demo?null:eaAgeMin();
-  if(em!=null&&em>=5)A.push({c:'red',p:1,h:'🔌 MT5 hasn\'t sent data for '+(em<120?em+' min':Math.round(em/60)+' h')+' — check PC / MT5 / EA panel says <b>Synced</b>'});
+  if(em!=null&&em>=lateMin())A.push({c:'red',p:1,h:'🔌 MT5 hasn\'t sent data for '+(em<120?em+' min':Math.round(em/60)+' h')+' — check PC / MT5 / EA panel says <b>Synced</b>'});
   var fl=goal$('fl');if(a&&fl>0&&a.floating<=-fl)A.push({c:'red',p:0,h:'⚠️ Floating '+money(a.floating,true)+' — past your −'+goalLbl('fl')+' alert'});
   var dl=goal$('dl');
   if(t&&t.n>maxTrades())A.push({c:'red',p:2,h:'⚡ '+t.n+' trades today — over your limit of '+maxTrades()});
@@ -1613,7 +1658,7 @@ function renderCosts(tr){
   $('costBox').innerHTML='<div class="kv" style="margin-top:10px"><div><span class="lbl">Commission</span><b class="num '+cls(com)+'">'+money(com,true)+'</b></div><div><span class="lbl">Swap</span><b class="num '+cls(sw)+'">'+money(sw,true)+'</b></div>'+
     '<div><span class="lbl">Total costs</span><b class="num '+cls(tot)+'">'+money(tot,true)+'</b></div><div><span class="lbl">Per trade</span><b class="num">'+money(tot/tr.length,true)+'</b></div></div>'+
     (ms.length>1?'<div style="margin-top:10px">'+ms.map(function(m){var v=mo[m].c+mo[m].s;return '<div class="row" style="font-size:12px;margin:6px 0"><span class="mut" style="width:52px">'+new Date(m+'-01T00:00:00').toLocaleDateString(undefined,{month:'short'})+'</span><div class="sp bar" style="margin:0"><i style="width:'+(Math.abs(v)/mx*100)+'%;background:'+(v<0?'var(--loss)':'var(--win)')+'"></i></div><span class="num '+cls(v)+'" style="width:64px;text-align:right">'+money(v,true)+'</span></div>'}).join('')+'</div>':'')+
-    '<div class="insight">'+(tot===0?'No commission or swap charged in this range.':tot<0&&gw>0?'Costs took <b>'+(Math.abs(tot)/gw*100).toFixed(1)+'%</b> of your gross profit in this range.':tot>0?'Swaps were in your favour in this range.':'No winning trades to compare costs against.')+(com===0?' <span class="mut">Commission is 0 — normal for Exness Standard (cost is in the spread, not shown here).</span>':'')+'</div>';
+    '<div class="insight">'+(tot===0?'No commission or swap charged in this range.':tot<0&&gw>0?'Costs took <b>'+(Math.abs(tot)/gw*100).toFixed(1)+'%</b> of your gross profit in this range.':tot>0?'Swaps were in your favour in this range.':'No winning trades to compare costs against.')+(com===0?' <span class="mut">Commission is 0 — normal on many standard accounts (cost is in the spread, not shown here).</span>':'')+'</div>';
 }
 
 /* ---------- report card ---------- */
@@ -1636,7 +1681,7 @@ function openReport(){
   var cells=[['Trades',tr.length,''],['Win rate',tr.length?Math.round(W.length/tr.length*100)+'%':'—',''],['Profit factor',gl?(gw/gl).toFixed(2):(gw?'∞':'—'),''],
     ['Green days',ks.length?dv.filter(function(v){return v>0}).length+'/'+ks.length:'—',''],['Best day',bestK?short(dm[bestK].p)+' <small class="mut">'+fd(bestK)+'</small>':'—',bestK?cls(dm[bestK].p):''],['Worst day',worstK?short(dm[worstK].p)+' <small class="mut">'+fd(worstK)+'</small>':'—',worstK?cls(dm[worstK].p):''],
     ['Avg win',W.length?money(gw/W.length):'—','pos'],['Avg loss',L.length?'−'+money(gl/L.length):'—','neg'],['Overtraded',ks.filter(function(k){return dm[k].n>mx}).length+' days','']];
-  var h='<div class="rep" id="repCard"><div class="rh"><div class="logo">RJ</div><div><div style="font-weight:800">RAJ Journal</div><div class="mut" style="font-size:12px">'+esc(P.lbl)+' report</div></div><div class="sp"></div>'+(p!=null?'<span class="chip num '+cls(p)+'">'+pctS(p,1)+'</span>':'')+'</div>'+
+  var h='<div class="rep" id="repCard"><div class="rh"><div class="logo">RJ</div><div><div style="font-weight:800"><span class="rjc"><i>R</i><i>J</i></span> Trade Journal</div><div class="mut" style="font-size:12px">'+esc(P.lbl)+' report</div></div><div class="sp"></div>'+(p!=null?'<span class="chip num '+cls(p)+'">'+pctS(p,1)+'</span>':'')+'</div>'+
     '<div class="num '+cls(net)+'" style="font-size:40px;font-weight:800;letter-spacing:-.03em;margin-top:12px">'+money(net,true)+'</div>'+
     (cum.length>2?spark(cum,300,60,col):'')+
     '<div class="rg">'+cells.map(function(c){return '<div><span class="lbl">'+c[0]+'</span><b class="num '+c[2]+'">'+c[1]+'</b></div>'}).join('')+'</div>'+
@@ -1655,8 +1700,8 @@ function shareReport(){
   loadH2C().then(function(){return html2canvas($('repCard'),{backgroundColor:getComputedStyle(document.body).backgroundColor,scale:2})})
   .then(function(cv){return new Promise(function(r){cv.toBlob(r,'image/png')})})
   .then(function(blob){
-    var name='RAJ_Report_'+period().lbl.replace(/[^\w]+/g,'_')+'.png',file=new File([blob],name,{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file],title:'RAJ Journal report'});
+    var name='RJ_Report_'+period().lbl.replace(/[^\w]+/g,'_')+'.png',file=new File([blob],name,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file],title:'RJ Trade Journal report'});
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
   }).then(function(){btn.textContent='Save / share image'})
   .catch(function(e){btn.textContent='Save / share image';if(e&&e.name!=='AbortError')toast(e.message||'Failed')});
@@ -1664,11 +1709,12 @@ function shareReport(){
 
 /* ---------- settings ---------- */
 function renderSettings(){
-  $('sUrl').value=S.cfg.url;$('sKey').value=S.cfg.key;
+  if(document.activeElement!==$('sUrl')&&document.activeElement!==$('sKey')){$('sUrl').value=S.cfg.url||'';$('sKey').value=S.cfg.key||''}
+  renderCode();
   var D=data(),last=D.list.length?D.list[D.list.length-1]:null,em=eaAgeMin();
-  var rows=[['App last checked',S.lastSync?ago(S.lastSync):'never'],['MT5 last sent',em==null?'unknown':(em<1?'just now':em+' min ago'),em!=null&&em>=5],['Trades on phone',D.list.length],['Newest trade',last?new Date(last.utc*1000).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—']];
+  var rows=[['App last checked',S.lastSync?ago(S.lastSync):'never'],['MT5 last sent',em==null?'unknown':(em<1?'just now':em+' min ago'),em!=null&&em>=lateMin()],['Trades on phone',D.list.length],['Newest trade',last?new Date(last.utc*1000).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—']];
   $('sDiag').innerHTML='<div class="lbl" style="margin-bottom:4px">Sync status</div>'+rows.map(function(r){return '<div class="row" style="font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)"><span class="mut">'+r[0]+'</span><div class="sp"></div><b class="'+(r[2]?'neg':'')+'">'+r[1]+'</b></div>'}).join('')+
-    '<div class="mut" style="font-size:11.5px;margin-top:8px;line-height:1.5">If "MT5 last sent" is old, the problem is on the PC side (PC asleep, MT5 closed, or EA stopped). If it\'s recent but a trade is missing, pull down on the Calendar to refresh.</div>';
+    '<div class="mut" style="font-size:11.5px;margin-top:8px;line-height:1.5">MT5 sends after every closed trade and every few minutes. If "MT5 last sent" is old, check the PC (asleep, MT5 closed, or EA stopped). If it\'s recent but a trade is missing, pull down on the Calendar to refresh.</div>';
   $('nOn').classList.toggle('on',!!S.ui.news.on);$('nOpts').style.display=S.ui.news.on?'block':'none';
   [].forEach.call(document.querySelectorAll('#nImp button'),function(b){b.classList.toggle('on',!!S.ui.news.imp[b.getAttribute('data-i')])});
   if(document.activeElement!==$('nCur'))$('nCur').value=S.ui.news.cur||'';
@@ -1678,6 +1724,71 @@ function renderSettings(){
     $('sAcct').innerHTML='<option value="">All accounts</option>'+S.accounts.map(function(a){return '<option value="'+a.login+'"'+(String(a.login)===String(S.cfg.login)?' selected':'')+'>'+esc(a.account)+' ('+esc(a.server||'')+')</option>'}).join('');
   }else $('acctField').style.display='none';
 }
+
+/* ---------- codes and sharing ---------- */
+function welcome(code){$('wel').classList.add('on');$('wMsg').textContent='';$('wCode').value=code||''}
+function resetLocal(){S.trades={};S.accounts=[];S.lastSync=0;S.demo=false;S.news={};S.newsTime=0;S.jInit=false;S.jTime=0;S.sTime=0;
+  ['trades','accounts','lastSync','demo','news','newsTime','jInit','jTime','sTime'].forEach(function(k){save(k,S[k])})}
+// connect this phone to a code. Trades already on the phone from the old sync are kept.
+function connect(code,msg){
+  var c=tidyCode(code);
+  if(!c){msg('Check the code. It looks like RJ-XXXX-XXXX-XXXX.',1);return Promise.resolve(false)}
+  msg('Checking…');
+  return api(c,'?since=4000000000').then(function(){
+    if(c.slice(0,2)==='SH'){addView(c);return true}
+    if(VIEW){msg('Go back to your own journal first.',1);return false}
+    if(c===S.cfg.code){msg('Already connected.');return true}
+    var old=[];if(!S.demo&&!cloud()&&S.cfg.url)for(var k in S.trades){var t=S.trades[k],o={};for(var p in t)o[p]=t[p];o.login=fnv(t.login);old.push(o)}
+    var step=Promise.resolve();
+    for(var i=0;i<old.length;i+=400)(function(part,n){step=step.then(function(){msg('Moving your history… '+Math.min(n+400,old.length)+' of '+old.length);return api(c,'',{type:'import',trades:part})})})(old.slice(i,i+400),i);
+    return step.then(function(){
+      if(cloud())for(var d in S.notes)delete S.notes[d];   // a different journal: never mix notes
+      if(cloud()){S.dirty={};S.prefsDirty=false;save('notes',S.notes);save('dirty',S.dirty);save('prefsDirty',false)}
+      S.cfg.code=c;S.cfg.login='';resetLocal();save('cfg',S.cfg);invalidate();renderAll();$('wel').classList.remove('on');
+      return doSync(true).catch(function(){}).then(function(){go('cal');return true})})
+  }).catch(function(e){msg(e.message||'Could not connect',1);return false})
+}
+function msgTo(el){return function(t,bad){el.innerHTML='<span class="'+(bad?'neg':'mut')+'">'+esc(t)+'</span>'}}
+function views(){try{return JSON.parse(raw('rjtj_views')||'[]').filter(function(v){return tidyCode(v.c)})}catch(e){return []}}
+function addView(c){var v=views();if(!v.some(function(x){return x.c===c})){v.push({c:c,n:'Shared journal '+(v.length+1)});raw('rjtj_views',JSON.stringify(v))}openView(c)}
+function openView(c){raw('rjtj_view',c||null);location.reload()}
+function dropView(c){raw('rjtj_views',JSON.stringify(views().filter(function(x){return x.c!==c})));
+  try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('rjsh_'+c+'_')===0)localStorage.removeItem(k)})}catch(e){}
+  if(VIEW===c)openView('');else renderSettings()}
+function copy(t){var ok=function(){toast('Copied')};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,function(){toast(t)});else toast(t)}
+var showMine=false,cKey='';
+function renderCode(){
+  var act=document.activeElement;if(act&&(act.id==='cIn'||act.id==='vIn'))return;
+  var key=[S.cfg.code,S.share,VIEW,showMine,S.demo,raw('rjtj_views')].join('|');if(key===cKey&&$('cBox').innerHTML)return;cKey=key;
+  var c=S.cfg.code||'',h='';
+  if(VIEW)h='<p class="small">You are looking at a journal someone shared with you. You cannot change it.</p><button class="btn" data-a="home" style="margin-top:10px">Back to my journal</button>';
+  else if(cloud())h='<div class="codebox"><span class="num">'+(showMine?c:'RJ-••••-••••-'+c.slice(-4))+'</span><button class="btn2" data-a="peek">'+(showMine?'Hide':'Show')+'</button><button class="btn2" data-a="copy">Copy</button></div><p class="small"><b>Keep this code private.</b> Anyone who has it can open your journal. To show someone, use a share code below.</p><button class="btn2" data-a="off" style="margin-top:10px">Disconnect this phone</button>';
+  else h='<p class="small">'+(S.cfg.url&&S.cfg.key?'You are on the old Google sync. Enter the code from the new EA to switch. Your notes, goals and trades move with you.':'Type the code shown on your MT5 chart.')+'</p><input class="codein" id="cIn" placeholder="RJ-XXXX-XXXX-XXXX" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" style="margin-top:10px"><div class="cmsg" id="cMsg"></div><button class="btn" data-a="join">Connect</button>';
+  $('cBox').innerHTML=h;
+  $('oldBox').style.display=!cloud()&&S.cfg.url?'block':'none';$('dDel').style.display=cloud()&&!VIEW?'':'none';
+  var v=views(),x='';
+  if(cloud()&&!VIEW){x=S.share?'<p class="small">Sharing is <b class="pos">on</b>. People with this code can see your trades, deposits and balance, but not your notes or goals.</p><div class="codebox"><span class="num">'+esc(S.share)+'</span><button class="btn2" data-a="send">Send</button></div><button class="btn2" data-a="unshare" style="color:var(--loss)">Stop sharing</button>'
+    :'<p class="small">🔒 <b>Only you.</b> Nobody else who uses this app can see your trades unless you share them.</p><button class="btn2" data-a="share" style="margin-top:10px">Create a share code</button>'}
+  else if(!VIEW)x='<p class="small">🔒 <b>Only you.</b> Nobody else who uses this app can see your trades.</p>';
+  if(v.length)x+='<div class="lbl" style="margin:16px 0 4px">Shared with me</div>'+v.map(function(q){return '<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><b style="font-size:14px">'+esc(q.n)+'</b><div class="sp"></div>'+(VIEW===q.c?'<span class="mut small">open now</span>':'<button class="btn2" data-a="view" data-c="'+q.c+'">Open</button>')+'<button class="btn2" data-a="drop" data-c="'+q.c+'">Remove</button></div>'}).join('');
+  if(!VIEW)x+='<div class="lbl" style="margin:16px 0 6px">See a friend\'s journal</div><div class="row"><input id="vIn" placeholder="SH-XXXX-XXXX-XXXX" autocapitalize="characters" autocorrect="off" autocomplete="off"><button class="btn2" data-a="add" style="flex:none">Open</button></div><div class="cmsg" id="vMsg"></div>';
+  $('shBox').innerHTML=x;
+}
+function codeAct(e){var b=e.target.closest('button[data-a]');if(!b)return;var a=b.getAttribute('data-a'),c=b.getAttribute('data-c'),again=function(){cKey='';renderSettings()};
+  if(a==='home')openView('');else if(a==='peek'){showMine=!showMine;again()}else if(a==='copy')copy(S.cfg.code);
+  else if(a==='join')connect($('cIn').value,msgTo($('cMsg')));else if(a==='add'){var vc=tidyCode($('vIn').value);if(vc.slice(0,2)!=='SH')msgTo($('vMsg'))('A share code starts with SH.',1);else connect(vc,msgTo($('vMsg')))}
+  else if(a==='view')openView(c);else if(a==='drop')dropView(c);
+  else if(a==='off'){if(confirm('Disconnect this phone? Your journal stays online. You need your code to open it again.')){var old=S.cfg;S.cfg={url:old.url||'',key:old.key||'',login:''};save('cfg',S.cfg);pushOff()}}
+  else if(a==='share'||a==='unshare'){b.disabled=true;api(S.cfg.code,'',{type:a}).then(function(j){S.share=j.share||'';again();toast(a==='share'?'Share code ready':'Sharing stopped')}).catch(function(x){b.disabled=false;toast(x.message)})}
+  else if(a==='send'){var u=location.origin+'/#'+S.share,t='See my trading journal in RJ Trade Journal. My share code: '+S.share;if(navigator.share)navigator.share({text:t,url:u}).catch(function(){});else copy(t+' '+u)}
+}
+function pushOff(){S.notes={};S.dirty={};S.prefsDirty=false;save('notes',S.notes);save('dirty',S.dirty);save('prefsDirty',false);resetLocal();location.reload()}
+$('cBox').onclick=codeAct;$('shBox').onclick=codeAct;
+$('wGo').onclick=function(){connect($('wCode').value,msgTo($('wMsg')))};
+$('wCode').onkeydown=function(e){if(e.key==='Enter')$('wGo').click()};
+$('wDemo').onclick=function(){$('wel').classList.remove('on');if(!ready()&&!S.demo)$('dDemo').click()};
+$('dDel').onclick=function(){if(!confirm('Delete all your trades, notes and goals from this app for good? Your MT5 account is not affected.'))return;
+  api(S.cfg.code,'',{type:'delete'}).then(function(){S.cfg={url:'',key:'',login:''};save('cfg',S.cfg);pushOff()}).catch(function(e){toast(e.message)})};
 
 /* ---------- demo ---------- */
 function makeDemo(){
@@ -1814,11 +1925,11 @@ function makeDemoNews(){
   var soon=new Date(Date.now()+3*3600e3);soon.setMinutes(30,0,0);out['dx']={id:'dx',utc:Math.floor(soon/1000),cur:'USD',imp:3,name:'CPI y/y',act:'',fc:'2.9%',prev:'3.0%',allDay:false};
   return out;
 }
-$('dDemo').onclick=function(){S.demo=true;S.trades=makeDemo();S.news=makeDemoNews();S.newsTime=0;save('news',S.news);var nowS=Math.floor(Date.now()/1000);S.accounts=[{login:'demo',account:'Demo',server:'Exness',balance:250,equity:243.6,floating:-6.4,lastSync:new Date().toISOString(),
+$('dDemo').onclick=function(){if(ready()&&!S.demo&&!confirm('Show demo data? Use Re-download trades to return to yours.'))return;S.demo=true;S.trades=makeDemo();S.news=makeDemoNews();S.newsTime=0;save('news',S.news);var nowS=Math.floor(Date.now()/1000);S.accounts=[{login:'demo',account:'Demo',server:'Demo',balance:250,equity:243.6,floating:-6.4,lastSync:new Date().toISOString(),
   positions:[{t:1,s:'XAUUSD',d:'BUY',v:0.03,o:2641.25,c:2639.10,sl:2632.00,tp:2655.00,p:-6.45,ot:nowS-2400,m:1001},{t:2,s:'XAUUSD',d:'SELL',v:0.02,o:2643.80,c:2639.10,sl:0,tp:2630.00,p:9.40,ot:nowS-600,m:0}]}];save('demo',true);save('trades',S.trades);save('accounts',S.accounts);go('cal');toast('Demo loaded')};
 $('dReset').onclick=function(){if(S.demo){S.demo=false;save('demo',false)}S.trades={};S.lastSync=0;save('trades',{});S.news={};S.newsTime=0;save('news',{});save('newsTime',0);renderAll();doSync(true).catch(function(){})};
 $('dExport').onclick=function(){var b=new Blob([JSON.stringify({notes:S.notes,goals:S.goals,rules:S.rules,eaNames:S.eaNames},null,2)],{type:'application/json'});
-  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='RAJ_journal_backup_'+dk(new Date())+'.json';a.click()};
+  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='RJ_journal_backup_'+dk(new Date())+'.json';a.click()};
 
 /* ================= desktop ================= */
 var DK=false,dRange='month',dcCur=new Date(),dmCur=new Date(),tS={sort:'utc',dir:-1,lim:300};
@@ -1971,7 +2082,7 @@ document.addEventListener('click',function(e){var p2=e.target.closest('[data-p2]
 $('tCsv').onclick=function(){var L=tList(),q=function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   var rows=[['ticket','open_time','close_time','symbol','side','lots','entry','exit','hold_sec','profit','swap','commission','net','spread_cost','ea','tags','stacked','revenge']];
   var D=data();L.forEach(function(t){rows.push([t.ticket,t.openTime>0?new Date(t.openTime*1000).toISOString():'',new Date(t.utc*1000).toISOString(),t.symbol,t.side,t.volume,t.open,t.close,t.openTime>0?t.utc-t.openTime:'',t.profit,t.swap,t.commission,t.net,sprCost(t).toFixed(2),eaName(t.magic),tNote(t).join('|'),D.stk[t.ticket]?1:0,D.rv[t.ticket]?1:0])});
-  var b=new Blob([rows.map(function(r){return r.map(q).join(',')}).join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='RAJ_trades_'+dk(new Date())+'.csv';a.click()};
+  var b=new Blob([rows.map(function(r){return r.map(q).join(',')}).join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='RJ_trades_'+dk(new Date())+'.csv';a.click()};
 document.addEventListener('keydown',function(e){if(!DK||/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||'')))return;
   var pf=curPage==='dcal'?'dc':curPage==='ddash'?'dm':null;if(pf){if(e.key==='ArrowLeft')$(pf+'Prev').click();else if(e.key==='ArrowRight')$(pf+'Next').click();else if(e.key==='t'||e.key==='T')$(pf+'Today').click()}
   if(e.key==='Escape')closeSheet()});
@@ -1980,7 +2091,7 @@ DK=false;deskCheck();
 renderAll();
 setTimeout(function(){$('splash').classList.add('hide')},300);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
-if(!S.cfg.key&&!S.demo&&!Object.keys(S.trades).length){$('dDemo').click()}
+var hc=tidyCode(location.hash);if(hc){try{history.replaceState(null,'',location.pathname)}catch(e){}welcome(hc)}else if(!ready()&&!S.demo)welcome();
 doSync(false).catch(function(){});
 // every 60s normally; every 20s from 5 min before a medium/high news until its result arrives (max 30 min after)
 function newsHot(){if(!S.ui.news||!S.ui.news.on)return false;var now=Date.now()/1000;

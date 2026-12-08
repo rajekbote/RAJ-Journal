@@ -1,5 +1,5 @@
-// RAJ Journal — offline cache. Network first for the app (so updates show), cache fallback when offline.
-const CACHE = 'rajj-v31';
+// RJ Trade Journal — offline cache. Network first for the app (so updates show), cache fallback when offline.
+const CACHE = 'rjtj-v32';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
@@ -10,8 +10,9 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const u = new URL(req.url);
+  if (u.pathname.startsWith('/api/')) return; // your data is always live, never cached
   if (u.origin === location.origin) {
-    e.respondWith(fetch(req).then(r => { if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); } return r; })
+    e.respondWith(fetch(req).then(r => { if (r.ok && !r.redirected) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); } return r; })
       .catch(() => caches.match(req).then(r => r || caches.match('./index.html'))));
     return;
   }
