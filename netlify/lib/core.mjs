@@ -207,7 +207,7 @@ export function makeHandler(store, now = () => Date.now()) {
         const ended = meta.until > 0 && now() > meta.until;
         if (ended && Object.keys(meta.devices).length) await dropDevices(() => true);
         if (b.type === "limit") {
-          const days = [30, 60, 182, 0].includes(num(b.days)) ? num(b.days) : 0;
+          const days = [5, 30, 60, 182, 0].includes(num(b.days)) ? num(b.days) : 0;
           const until = days ? now() + days * 86400000 : 0;
           await edit(metaKey, none, (m) => { m.until = until; });
           return reply({ ok: true, until: String(Math.round(until / 1000)) });

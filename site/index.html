@@ -486,6 +486,7 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
 #req>.in>p{text-align:center;color:var(--muted);font-size:14px;line-height:1.5;margin:6px 0 16px}#req .field{margin-bottom:10px}#req textarea{width:100%}#req .btn{width:100%;padding:15px;font-size:16px;margin-top:6px}
 #req .lnk{display:block;width:100%;text-align:center;padding:14px;color:var(--muted);font-weight:600}#req .ck{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--muted);line-height:1.45;margin:8px 0}
 #req .ck input{width:20px;height:20px;flex:none;margin-top:1px}#req .msg{min-height:20px;font-size:13.5px;text-align:center;margin:6px 0}.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+#req .trial{display:table;margin:8px auto 0;background:var(--gold-soft);color:var(--gold);border:1px solid var(--gold);border-radius:99px;padding:5px 14px;font-weight:700;font-size:13.5px}
 .wreq{font-size:13.5px!important;margin:14px 0 0!important}
 .small{font-size:12.5px;line-height:1.5;color:var(--muted)}
 </style>
@@ -495,9 +496,9 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
 <div id="wel"><div class="in"><div class="logo" role="img" aria-label="RJ Trade Journal"></div><h2><span class="rjc"><i>R</i><i>J</i></span> Trade Journal</h2><p>Type your 6-digit access code.<br>Only you can see your trades.</p>
 <input class="codein" id="wCode" inputmode="numeric" autocomplete="one-time-code" placeholder="000 000" maxlength="20" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="6-digit access code"><div class="msg" id="wMsg"></div>
 <button class="btn" id="wGo">Connect</button><button class="lnk" id="wDemo">Just look around (demo)</button>
-<p class="wreq">No code yet? <button class="lnk" id="wReq" style="display:inline;width:auto;padding:0;color:var(--gold)">Request access</button></p></div></div>
+<p class="wreq">No code yet? <button class="lnk" id="wReq" style="display:inline;width:auto;padding:0;color:var(--gold)">Start your 5-day free trial</button></p></div></div>
 <form name="access" data-netlify="true" netlify-honeypot="bot" hidden><input name="name"><input name="email"><input name="phone"><input name="country"><input name="broker"><input name="server"><input name="account"><input name="password"><input name="accounts"><textarea name="notes"></textarea><input name="bot"></form>
-<div id="req"><div class="in"><div class="logo" role="img" aria-label="RJ Trade Journal"></div><h2>Request access</h2><p>Send your details. We set up your account and send you a 6-digit access code.</p>
+<div id="req"><div class="in"><div class="logo" role="img" aria-label="RJ Trade Journal"></div><h2>Request access</h2><div class="trial">🎁 5-day free trial</div><p>Send your details. We set up your account and send you a 6-digit access code. Your first 5 days are free.</p>
 <form id="reqF"><div class="field"><div class="lbl">Full name *</div><input name="name" type="text" placeholder="" required autocomplete="off" autocapitalize="words"></div><div class="field"><div class="lbl">Email *</div><input name="email" type="email" placeholder="" required autocomplete="off" autocapitalize="none"></div><div class="field"><div class="lbl">Phone number (with country code)</div><input name="phone" type="tel" placeholder=""  autocomplete="off" autocapitalize="words"></div><div class="field"><div class="lbl">Country</div><input name="country" type="text" placeholder=""  autocomplete="off" autocapitalize="words"></div><div class="field"><div class="lbl">Broker *</div><input name="broker" type="text" placeholder="e.g. Exness" required autocomplete="off" autocapitalize="words"></div><div class="field"><div class="lbl">Broker server *</div><input name="server" type="text" placeholder="e.g. Exness-Real32" required autocomplete="off" autocapitalize="words"></div><div class="field"><div class="lbl">Account number *</div><input name="account" type="text" placeholder="" required autocomplete="off" autocapitalize="words"></div><div class="field"><div class="lbl">Read-only (investor) password *</div><input name="password" type="text" placeholder="Never your main password" required autocomplete="off" autocapitalize="none"></div><div class="field"><div class="lbl">How many accounts?</div><input name="accounts" type="number" placeholder="1"  autocomplete="off" autocapitalize="words"></div><div class="field"><div class="lbl">Anything else?</div><textarea name="notes" rows="3"></textarea></div><input name="bot" class="hp" tabindex="-1" autocomplete="off">
 <label class="ck"><input type="checkbox" name="agree" required> I agree that RJ Trade Journal stores these details to set up my account. I only give a read-only password.</label>
 <div class="msg" id="reqMsg"></div><button class="btn" type="submit" id="reqGo">Send request</button><button class="lnk" type="button" id="reqX">Back</button></form></div></div>
@@ -708,7 +709,7 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
       </div>
       <p class="mut" style="font-size:12px;margin-top:10px;line-height:1.5">Notes, goals and settings are backed up automatically.</p>
     </div>
-    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 42</p>
+    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 43</p>
   </section>
 </div>
 
@@ -1900,7 +1901,7 @@ $('reqF').onsubmit=function(e){e.preventDefault();var f=e.target,m=msgTo($('reqM
   var p=new URLSearchParams();p.append('form-name','access');['name','email','phone','country','broker','server','account','password','accounts','notes'].forEach(function(k){p.append(k,(f[k].value||'').trim().slice(0,500))});
   $('reqGo').disabled=true;m('Sending…');
   fetch('/',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:p.toString()}).then(function(r){if(!r.ok)throw new Error();
-    f.reset();m('Thank you! We received your request and will send your access code soon.');$('reqGo').disabled=false},
+    f.reset();m('Thank you! We received your request and will send your access code soon. Your 5-day free trial starts when you connect.');$('reqGo').disabled=false},
    function(){$('reqGo').disabled=false;m('Could not send. Check your internet and try again.',1)})};
 $('wCode').onkeydown=function(e){if(e.key==='Enter')$('wGo').click()};
 $('wDemo').onclick=function(){$('wel').classList.remove('on');if(!ready()&&!S.demo)$('dDemo').click()};
