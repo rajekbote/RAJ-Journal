@@ -185,7 +185,7 @@ export function makeHandler(store, now = () => Date.now()) {
         if (!ea && !dev) return fail("logged out", 401);
         const id = ea ? await idOf(code) : dev.id, metaKey = `${id}/meta`, meta = await getMeta(id);
         if (!meta) return fail(ea ? "wrong code" : "logged out", 401);
-        if (ea !== ["sync", "news", "pair", "mine", "logout", "status", "devices", "kick"].includes(b.type)) return fail("not allowed", 403);
+        if (ea !== ["sync", "news", "pair", "mine", "logout", "status", "devices", "kick", "limit"].includes(b.type)) return fail("not allowed", 403);
         if (!ea) {
           const d = meta.devices[me];
           if (!d) return fail("logged out", 401);
@@ -203,6 +203,16 @@ export function makeHandler(store, now = () => Date.now()) {
           for (const h of gone) await store.delete(`dev/${h}`);
         };
         const none = () => null;
+        // app time limit (set on the MT5 panel): when it ends, sending stops and every phone is logged out
+        const ended = meta.until > 0 && now() > meta.until;
+        if (ended && Object.keys(meta.devices).length) await dropDevices(() => true);
+        if (b.type === "limit") {
+          const days = [30, 60, 182, 0].includes(num(b.days)) ? num(b.days) : 0;
+          const until = days ? now() + days * 86400000 : 0;
+          await edit(metaKey, none, (m) => { m.until = until; });
+          return reply({ ok: true, until: String(Math.round(until / 1000)) });
+        }
+        if (ended && ["sync", "news", "pair"].includes(b.type)) return fail("time ended", 403);
 
         if (b.type === "sync") {
           const a = b.acct || {}, login = dig(a.id);
@@ -239,7 +249,7 @@ export function makeHandler(store, now = () => Date.now()) {
           const ds = Object.values(meta.devices), l = dig(b.id), st = meta.acc[l] || "";
           let name = "";
           if (st === "ok") { const j = await get(`${id}/journal`); name = txt(j?.prefs?.am?.[l]?.n || meta.accounts[l]?.account || "", 30); }
-          return reply({ ok: true, phones: String(ds.filter((d) => d.ok && d.role === "own").length), viewers: String(ds.filter((d) => d.ok && d.role !== "own").length), waiting: String(ds.filter((d) => !d.ok).length + Object.values(meta.acc).filter((x) => x === "wait").length), st, name, linked: owners(meta) > 0 });
+          return reply({ ok: true, until: String(Math.round((meta.until || 0) / 1000)), phones: String(ds.filter((d) => d.ok && d.role === "own").length), viewers: String(ds.filter((d) => d.ok && d.role !== "own").length), waiting: String(ds.filter((d) => !d.ok).length + Object.values(meta.acc).filter((x) => x === "wait").length), st, name, linked: owners(meta) > 0 });
         }
         if (b.type === "mine") return reply({ ok: true, state: meta.acc[dig(b.id)] || "none", linked: owners(meta) > 0 });
         if (b.type === "logout") { // button on the MT5 panel
@@ -397,13 +407,19 @@ export function makeHandler(store, now = () => Date.now()) {
       if (!self) return fail("logged out", 401);
       if (!self.ok) return fail("waiting", 403);
       if (now() - (self.seen || 0) > 600000) { const inf = about(req); await edit(`${dev.id}/meta`, () => null, (m) => { const d = m.devices[me]; if (!d) return false; d.seen = now(); if (inf.place) d.place = inf.place; if (inf.os) d.os = inf.os; if (inf.br) d.br = inf.br; }); }
+      if (meta.until > 0 && now() > meta.until) {
+        let gone = [];
+        await edit(`${dev.id}/meta`, () => null, (m) => { gone = Object.keys(m.devices); for (const h of gone) delete m.devices[h]; });
+        for (const h of gone) await store.delete(`dev/${h}`);
+        return fail("time ended", 401);
+      }
       const id = dev.id, viewer = self.role !== "own", hidden = (l) => !!meta.acc[l] && meta.acc[l] !== "ok" && meta.acc[l] !== "old";
       const q = new URL(req.url).searchParams, since = num(q.get("since")), ssince = num(q.get("ssince")), serverMs = now();
       const months = Object.keys(meta.months).filter((m) => (ssince ? meta.months[m] >= ssince : !since || m >= ym(since)));
       const maps = await Promise.all(months.map((m) => get(`${id}/t-${m}`)));
       const trades = [];
       for (const map of maps) for (const k in map || {}) { const { s, ...t } = map[k]; if (!hidden(t.login) && (ssince ? s >= ssince : t.utc >= since)) trades.push(t); }
-      const out = { ok: true, viewer, trades, accounts: Object.values(meta.accounts).filter((x) => meta.acc[x.login] === "ok" || meta.acc[x.login] === "old"), epoch: meta.epoch, serverMs };
+      const out = { ok: true, until: meta.until || 0, viewer, trades, accounts: Object.values(meta.accounts).filter((x) => meta.acc[x.login] === "ok" || meta.acc[x.login] === "old"), epoch: meta.epoch, serverMs };
       if (q.get("news")) { const ns = num(q.get("nsince")), map = (await get(`${id}/news`)) || {}; out.news = Object.values(map).filter((n) => n.s >= ns).map(({ s, ...n }) => n); out.newsTime = serverMs - 180000; }
       if (!viewer) {
         out.share = meta.share;

@@ -697,7 +697,7 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
       </div>
       <p class="mut" style="font-size:12px;margin-top:10px;line-height:1.5">Notes, goals and settings are backed up automatically.</p>
     </div>
-    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 40</p>
+    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 41</p>
   </section>
 </div>
 
@@ -747,7 +747,7 @@ var S={
   demo:load('demo',false),ui:load('ui',{theme:'auto',unit:'$'}),
   news:load('news',{}),newsTime:load('newsTime',0),
   rules:load('rules',null),eaNames:load('eaNames',{}),prefsU:load('prefsU',0),jTime:load('jTime',0),
-  am:load('am',{}),dirty:load('dirty',{}),prefsDirty:load('prefsDirty',false),jInit:load('jInit',false),sTime:load('sTime',0),epoch:load('epoch',0),devices:[],acc:[]
+  am:load('am',{}),until:load('until',0),dirty:load('dirty',{}),prefsDirty:load('prefsDirty',false),jInit:load('jInit',false),sTime:load('sTime',0),epoch:load('epoch',0),devices:[],acc:[]
 };
 if(VIEW){S.cfg.code=VIEW;S.demo=false}
 if(!S.rules)S.rules=[{id:'r1',t:'Checked high-impact news'},{id:'r2',t:'Stop loss on every trade'},{id:'r3',t:'Lot size within my limit'},{id:'r4',t:'Stayed under max trades'},{id:'r5',t:'No revenge trades'}];
@@ -846,6 +846,12 @@ function newsItem(n){
 }
 // each MT5 account: own name, colour and cent setting (saved with your goals)
 var ACOL=['#3b82f6','#f59e0b','#a855f7','#14b8a6','#ef4444','#84cc16','#ec4899','#64748b'];
+// app time limit, chosen on the MT5 panel
+function daysLeft(){if(!S.until||!cloud())return null;return Math.max(0,Math.floor((S.until-Date.now())/86400000))}
+function timeLine(){var d=daysLeft();if(d==null)return '<p class="small" style="margin-top:12px">App time: <b>no limit</b> (set on the MT5 panel)</p>';
+  return '<p class="small" style="margin-top:12px">App time ends <b>'+new Date(S.until).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+'</b> · <b class="'+(d<=3?'neg':'')+'">'+d+' day'+(d===1?'':'s')+' left</b>. Renew on the MT5 panel.</p>'}
+function warnTime(){var d=daysLeft(),k=new Date().toDateString();if(d==null||d>3||raw('rjtj_warn')===k)return;raw('rjtj_warn',k);
+  setTimeout(function(){alert('RJ Trade Journal\n\n'+(d<1?'Less than a day':d+' day'+(d===1?'':'s'))+' left of your app time.\n\nRenew it on your MT5 panel (App time), or this phone will be disconnected when it ends.')},800)}
 function isOld(l){return S.acc.some(function(x){return x.id===String(l)&&x.st==='old'})}
 function isCent(l){var m=S.am[String(l)];return !!(m&&m.c)}
 function accInfo(l){return S.acc.filter(function(x){return x.id===String(l)})[0]||{}}
@@ -961,7 +967,7 @@ function doSync(manual){
   return (cloud()?api(S.cfg.code,url):fetchJson(url)).then(function(j){
     if(was!==S.cfg.code){syncing=false;return}
     if(cloud()&&j.epoch&&j.epoch!==S.epoch){var partial=!full;S.epoch=j.epoch;save('epoch',S.epoch);S.trades={};S.sTime=0;save('sTime',0);if(partial){syncing=false;return doSync(manual)}}
-    if(cloud()&&!VIEW){S.share=j.share||'';S.devices=j.devices||[];S.acc=j.acc||[]}
+    if(cloud()&&!VIEW){S.share=j.share||'';S.devices=j.devices||[];S.acc=j.acc||[];S.until=+j.until||0;save('until',S.until)}
     if(!j.ok)throw new Error(j.error||'Server error');
     var added=0;(j.trades||[]).forEach(function(t){if(!S.trades[t.ticket])added++;S.trades[t.ticket]=t});
     S.accounts=j.accounts||[];
@@ -978,9 +984,10 @@ function doSync(manual){
     if(S.cfg.login&&S.accounts.length&&!S.accounts.some(function(x){return String(x.login)===String(S.cfg.login)}))S.cfg.login='';   // selected account was removed
     S.lastSync=Date.now();window.__rajFull=true;if(j.serverMs){S.sTime=j.serverMs;save('sTime',S.sTime)}
     save('trades',S.trades);save('accounts',S.accounts);save('lastSync',S.lastSync);save('cfg',S.cfg);
-    syncing=false;invalidate();renderAll();pushJournal();askOwner();
+    syncing=false;invalidate();renderAll();pushJournal();askOwner();warnTime();
     if(manual)toast(added?added+' new trade'+(added>1?'s':''):'Up to date');
   }).catch(function(e){
+    if(!VIEW&&cloud()&&e.code==='time ended'){keepMine();wipe('Your app time ended. Choose a new time on your MT5 panel, then connect with a new code.');return}
     if(!VIEW&&cloud()&&e.code==='logged out'){keepMine();wipe('This phone was logged out. To connect again, use the 6 numbers on your MT5 chart.');return}
     if(VIEW&&(e.code==='logged out'||e.code==='waiting')){alert('This journal is no longer shared with you.');dropView(VIEW);return}
     syncing=false;setSync('err','Failed');
@@ -1042,6 +1049,7 @@ function renderHero(P){
 var alertsOpen=false,alertsY=0;
 function renderBanners(){
   var A=[],a=account(),D=data(),t=D.days[dk(new Date())];
+  var dl2=daysLeft();if(dl2!=null&&dl2<=3)A.push({c:'red',p:0,go:'set',h:'⏳ '+(dl2<1?'Less than a day':dl2+' day'+(dl2===1?'':'s'))+' left of your app time. Renew it on your MT5 panel.'});
   if(VIEW)A.push({c:'gold',p:0,go:'set',h:'👀 Viewing a shared journal — go back in Settings'});
   if(S.demo)A.push({c:'gold',h:'✨ Demo data — enter your code in Settings'});
   var em=S.demo?null:eaAgeMin();
@@ -1812,7 +1820,7 @@ function accBox(){
     x.st==='ok'?'<button class="btn2" data-a="cent" data-c="'+esc(x.id)+'" style="flex:none;padding:7px 10px;font-size:12.5px'+(cent?';color:var(--gold);border-color:var(--gold)':'')+'">'+(cent?'Cent ✓':'Cent')+'</button><button class="btn2" data-a="rm" data-c="'+esc(x.id)+'" style="flex:none;padding:7px 10px;font-size:12.5px;color:var(--loss)">Remove</button>':'<button class="btn2" data-a="aok" data-c="'+esc(x.id)+'" style="flex:none;padding:7px 10px;font-size:12.5px">Add</button>')+'</div>'}).join(''):'<p class="small">No account yet. Put the EA on a chart.</p>')+'</div>';
   h+='<div id="addBox" style="display:none;margin-top:10px"><p class="small">Put the EA on a chart in the new account\'s terminal and type the 6 numbers it shows.</p>'+PININ('aIn')+'<div class="cmsg" id="aMsg"></div><button class="btn" data-a="addgo">Add</button></div>'+
     '<button class="btn" data-a="addacc" id="addBtn" style="width:100%;margin-top:12px">+ Add account</button>'+
-    '<p class="small" style="margin-top:10px">Tick <b>Cent</b> on cent accounts, so totals show in dollars.</p>';
+    timeLine()+'<p class="small" style="margin-top:10px">Tick <b>Cent</b> on cent accounts, so totals show in dollars.</p>';
   return h}
 function msgTo(el){return function(t,bad){el.innerHTML='<span class="'+(bad?'neg':'mut')+'">'+esc(t)+'</span>'}}
 function views(){try{return JSON.parse(raw('rjtj_views')||'[]').filter(function(v){return tidyCode(v.c)})}catch(e){return []}}
@@ -1825,7 +1833,7 @@ function copy(t){var ok=function(){toast('Copied')};if(navigator.clipboard)navig
 var cKey='';
 function renderCode(){
   var act=document.activeElement;if(act&&(act.id==='cIn'||act.id==='vIn'||act.id==='aIn'))return;if($('addBox')&&$('addBox').style.display==='block')return;
-  var key=[rmOpen,S.cfg.code,S.cfg.login,JSON.stringify(S.am),Math.floor(Date.now()/60000),S.share,VIEW,S.demo,JSON.stringify(S.devices),JSON.stringify(S.acc),raw('rjtj_views')].join('|');if(key===cKey&&$('cBox').innerHTML)return;cKey=key;
+  var key=[rmOpen,S.until,S.cfg.code,S.cfg.login,JSON.stringify(S.am),Math.floor(Date.now()/60000),S.share,VIEW,S.demo,JSON.stringify(S.devices),JSON.stringify(S.acc),raw('rjtj_views')].join('|');if(key===cKey&&$('cBox').innerHTML)return;cKey=key;
   var c=S.cfg.code||'',h='';
   if(VIEW)h='<p class="small">You are looking at a journal someone shared with you. You cannot change it.</p><button class="btn" data-a="home" style="margin-top:10px">Back to my journal</button>';
   else if(cloud())h=accBox();
