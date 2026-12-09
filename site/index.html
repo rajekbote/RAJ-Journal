@@ -478,6 +478,9 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
 .codebox{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:13px;padding:11px 13px;margin:10px 0;font-weight:800;letter-spacing:.04em;font-size:15px}
 .codebox span{flex:1;min-width:0;-webkit-user-select:text;user-select:text}
 #syncTxt,#tdayTxt{white-space:nowrap}@media (max-width:420px){.top{gap:8px!important}#syncBtn{padding-left:10px;padding-right:10px}#tdayTxt{font-size:11.5px}}
+.adot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;flex:none;vertical-align:1px}
+.alist2 .arow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.alist2 .arow:last-child{border-bottom:0}
+.ach{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}.ach button{border:1px solid var(--line2);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;background:var(--card2)}.ach button.on{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
 .small{font-size:12.5px;line-height:1.5;color:var(--muted)}
 </style>
 </head>
@@ -593,7 +596,7 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
   <!-- NEWS -->
   <section class="page" id="p-news">
     <div class="card">
-      <div class="row"><div class="sec" style="margin:0"><span class="ic">📰</span><div class="h2">Economic news</div></div><div class="sp"></div><span class="mut" style="font-size:11px">your time · gold signal is not advice</span></div>
+      <div class="row"><div class="sec" style="margin:0"><span class="ic">📰</span><div class="h2">Economic news</div></div><div class="sp"></div><span class="mut" style="font-size:11px">your time</span></div>
       <div id="hNews">
         <div class="fchips" id="nF"><button data-nr="7" class="on">Next 7 days</button><button data-nr="today">Today</button><button data-nr="past">Past 7 days</button></div>
         <div id="nList"></div>
@@ -662,14 +665,9 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
 
   <!-- SETTINGS -->
   <section class="page" id="p-set">
-    <div class="sgh">Sync</div>
+    <div class="sgh">My accounts</div>
     <div class="card">
-      <div class="sec"><span class="ic">🔗</span><div class="h2">My journal</div></div>
-      <div id="cBox" style="margin-top:10px"></div>
-      <div style="margin-top:12px">
-      <div class="field" id="acctField" style="display:none"><div class="lbl">Account</div><select id="sAcct"></select></div>
-      <div id="sDiag" style="margin-top:12px"></div>
-      </div>
+      <div id="cBox"></div>
     </div>
     <div class="sgh">Display</div>
     <div class="card">
@@ -685,7 +683,6 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
         <div class="lbl" style="margin-top:14px">Show impact</div>
         <div class="impc" id="nImp"><button class="i3" data-i="3">High</button><button class="i2" data-i="2">Medium</button><button class="i1" data-i="1">Low</button></div>
         <div class="field" style="margin-top:12px"><div class="lbl">Currencies (blank = all synced)</div><input id="nCur" placeholder="USD" autocapitalize="characters"></div>
-        <p class="mut" style="font-size:12px;line-height:1.5">News comes from MT5's economic calendar via the sync EA. Which currencies are sent is set in the EA input <b>InpNewsCurrencies</b>.</p>
       </div>
     </div>
     <div class="sgh">Privacy &amp; sharing</div>
@@ -694,14 +691,13 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
     <div class="card">
       <div class="sec"><span class="ic">💾</span><div class="h2">Data</div></div>
       <div class="row" style="flex-wrap:wrap;margin-top:12px">
-        <button class="btn2" id="dDemo">Load demo</button>
+        <button class="btn2" id="dDemo" style="display:none">Load demo</button>
         <button class="btn2" id="dExport">Backup journal</button>
-        <button class="btn2" id="dReset">Re-download trades</button>
         <button class="btn2" id="dDel" style="color:var(--loss);display:none">Delete my online data</button>
       </div>
-      <p class="mut" style="font-size:12px;margin-top:10px;line-height:1.5">Trades come from MT5. Notes, tags, checklist, goals, rules and EA names are backed up automatically. % return = PnL ÷ (balance at start + deposits in that period).</p>
+      <p class="mut" style="font-size:12px;margin-top:10px;line-height:1.5">Notes, goals and settings are backed up automatically.</p>
     </div>
-    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 36</p>
+    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 37</p>
   </section>
 </div>
 
@@ -751,7 +747,7 @@ var S={
   demo:load('demo',false),ui:load('ui',{theme:'auto',unit:'$'}),
   news:load('news',{}),newsTime:load('newsTime',0),
   rules:load('rules',null),eaNames:load('eaNames',{}),prefsU:load('prefsU',0),jTime:load('jTime',0),
-  dirty:load('dirty',{}),prefsDirty:load('prefsDirty',false),jInit:load('jInit',false),sTime:load('sTime',0),epoch:load('epoch',0),devices:[],acc:[]
+  am:load('am',{}),dirty:load('dirty',{}),prefsDirty:load('prefsDirty',false),jInit:load('jInit',false),sTime:load('sTime',0),epoch:load('epoch',0),devices:[],acc:[]
 };
 if(VIEW){S.cfg.code=VIEW;S.demo=false}
 if(!S.rules)S.rules=[{id:'r1',t:'Checked high-impact news'},{id:'r2',t:'Stop loss on every trade'},{id:'r3',t:'Lot size within my limit'},{id:'r4',t:'Stayed under max trades'},{id:'r5',t:'No revenge trades'}];
@@ -803,7 +799,8 @@ function invalidate(){cache=null;ncache=null;socache=null}
 function data(){
   if(cache)return cache;
   var list=[],all=[],deps=[],k,t;
-  for(k in S.trades){t=S.trades[k];if(!S.demo&&S.cfg.login&&String(t.login)!==String(S.cfg.login))continue;
+  for(k in S.trades){t=S.trades[k];if(!S.demo&&(S.cfg.login?String(t.login)!==String(S.cfg.login):isOld(t.login)))continue;
+    if(isCent(t.login)){var q={};for(var p in t)q[p]=t[p];['net','profit','swap','commission'].forEach(function(f){q[f]=(+t[f]||0)/100});t=q}
     all.push(t);if(t.side==='DEP'||t.side==='WD'){if(t.side==='DEP')deps.push(t);continue}
     if(S.ui.magic!=='all'&&String(t.magic||0)!==S.ui.magic)continue;list.push(t)}
   list.sort(function(a,b){return a.utc-b.utc});all.sort(function(a,b){return a.utc-b.utc});
@@ -839,21 +836,24 @@ function newsMarks(k){
   return '<span class="nb" style="background:'+IMPC[top]+'"></span><span class="nd">'+[3,2,1].filter(function(i){return has[i]}).map(function(i){return '<i style="background:'+IMPC[i]+'"></i>'}).join('')+'</span>';
 }
 function inTxt(sec){var a=Math.abs(sec),h=Math.floor(a/3600),m=Math.floor(a%3600/60);var t=(h>=24?Math.floor(h/24)+'d '+(h%24)+'h':h?h+'h '+m+'m':m+'m');return sec>=0?'in '+t:t+' ago'}
-// MT5 calendar marks each result good (1) / bad (2) for its currency. Gold (XAUUSD) moves opposite to USD.
-function goldBias(n){var e=+n.eff||0;if(e!==1&&e!==2)return null;var good=e===1,usd=n.cur==='USD';
-  var buy=usd?!good:good;return {buy:buy,weak:!usd,why:usd?(good?'USD stronger than expected':'USD weaker than expected'):(n.cur+(good?' stronger':' weaker')+' than expected → USD '+(good?'softer':'firmer'))}}
-function gbChip(g){return '<span class="gb '+(g.buy?'buy':'sell')+(g.weak?' wk':'')+'">GOLD '+(g.buy?'BUY ↑':'SELL ↓')+(g.weak?' · weak':'')+'</span>'}
 function newsItem(n){
   var now=Date.now()/1000,past=n.utc<now,tm=n.allDay?'All day':new Date(n.utc*1000).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
   var rel=!past&&n.utc-now<86400*2?' · <span class="soon">'+inTxt(n.utc-now)+'</span>':'';
   return '<div class="ni i'+n.imp+(past?' past':'')+'"><div class="t"><span class="ib i'+n.imp+'">'+IMPN[n.imp]+'</span><b style="color:var(--text)">'+esc(n.cur)+'</b><span>'+tm+rel+'</span></div>'+
     '<div class="nm">'+esc(n.name)+'</div>'+
     ((n.act||n.fc||n.prev)?'<div class="afp num"><div><span>Actual</span><b>'+(n.act?esc(n.act):'<span class="mut">—</span>')+'</b></div><div><span>Forecast</span><b>'+(n.fc?esc(n.fc):'—')+'</b></div><div><span>Previous</span><b>'+(n.prev?esc(n.prev):'—')+'</b></div></div>':'')+
-    (function(){var g=goldBias(n);if(g)return '<div class="gbr">'+gbChip(g)+'<span>'+esc(g.why)+'</span></div>';
-      if(!past)return n.fc||n.prev?'<div class="gbr"><span>Gold: waiting for the result…</span></div>':'';
-      return n.act?'<div class="gbr"><span>Gold: no clear signal (in line with forecast)</span></div>':''})()+'</div>';
+'</div>';
 }
-function account(){var a=null;S.accounts.forEach(function(x){if(!a&&(!S.cfg.login||String(x.login)===String(S.cfg.login)))a=x});return a}
+// each MT5 account: own name, colour and cent setting (saved with your goals)
+var ACOL=['#3b82f6','#f59e0b','#a855f7','#14b8a6','#ef4444','#84cc16','#ec4899','#64748b'];
+function isOld(l){return S.acc.some(function(x){return x.id===String(l)&&x.st==='old'})}
+function isCent(l){var m=S.am[String(l)];return !!(m&&m.c)}
+function accName(l,def){var m=S.am[String(l)];return m&&m.n?m.n:(def||'Account')}
+function accColor(l){var ids=S.accounts.map(function(x){return String(x.login)}).sort(),i=ids.indexOf(String(l));return ACOL[(i<0?0:i)%ACOL.length]}
+function accDot(t){return S.accounts.length>1&&!S.cfg.login?'<i class="adot" style="background:'+accColor(t.login)+'" title="'+esc(accName(t.login))+'"></i>':''}
+function sc(x){var k=isCent(x.login)?100:1,o={};for(var p in x)o[p]=x[p];['balance','equity','floating'].forEach(function(f){o[f]=(+x[f]||0)/k});o.account=accName(x.login,x.account);return o}
+function account(){var L=S.accounts.filter(function(x){return S.cfg.login?String(x.login)===String(S.cfg.login):!isOld(x.login)}).map(sc);if(!L.length)return null;if(L.length===1)return L[0];
+  var a={account:'All accounts',server:'',balance:0,equity:0,floating:0,lastSync:''};L.forEach(function(x){a.balance+=x.balance;a.equity+=x.equity;a.floating+=x.floating;if(x.lastSync&&(!a.lastSync||x.lastSync<a.lastSync))a.lastSync=x.lastSync});return a}
 // balance at a moment = current balance − PnL of trades closed after it
 function balAt(ts){
   var a=account();if(!a)return null;var D=data(),lo=0,hi=D.all.length;
@@ -914,7 +914,7 @@ function pushJournal(){
   if(S.demo||!ready()||VIEW)return Promise.resolve();
   var keys=Object.keys(S.dirty);if(!keys.length&&!S.prefsDirty)return Promise.resolve();
   var body={key:S.cfg.key,type:'journal',notes:keys.map(function(k){var n=noteOf(k);return {d:k,text:n.text||'',tags:n.tags,check:n.check,u:n.u||Date.now()}})};
-  if(S.prefsDirty)body.prefs={u:S.prefsU,goals:S.goals,rules:S.rules,eaNames:S.eaNames};
+  if(S.prefsDirty)body.prefs={u:S.prefsU,goals:S.goals,rules:S.rules,eaNames:S.eaNames,am:S.am};
   if(cloud())delete body.key;
   return (cloud()?api(S.cfg.code,'',body):fetch(S.cfg.url,{method:'POST',body:JSON.stringify(body),redirect:'follow'}).then(function(r){return r.json()})).then(function(j){
     if(!j.ok)throw new Error(j.error||'save failed');
@@ -969,12 +969,11 @@ function doSync(manual){
     if(j.journal){j.journal.forEach(function(r){var l=S.notes[r.d];if(S.dirty[r.d]&&l&&(l.u||0)>r.u)return;
         S.notes[r.d]={text:r.text||'',tags:r.tags||[],check:r.check||{},u:r.u}});
       S.jTime=j.journalTime||S.jTime;save('notes',S.notes);save('jTime',S.jTime)}
-    if(j.prefs&&j.prefs.u>S.prefsU&&!S.prefsDirty){S.goals=j.prefs.goals||S.goals;S.rules=j.prefs.rules||S.rules;S.eaNames=j.prefs.eaNames||{};S.prefsU=j.prefs.u;
+    if(j.prefs&&j.prefs.u>S.prefsU&&!S.prefsDirty){S.goals=j.prefs.goals||S.goals;S.rules=j.prefs.rules||S.rules;S.eaNames=j.prefs.eaNames||{};S.am=j.prefs.am||S.am;save('am',S.am);S.prefsU=j.prefs.u;
       save('goals',S.goals);save('rules',S.rules);save('eaNames',S.eaNames);save('prefsU',S.prefsU)}
     if(j.journal&&!VIEW&&!S.jInit){var now=Date.now();for(var nk in S.notes){if(!S.notes[nk].u)S.notes[nk].u=now;if(!j.journal.some(function(r){return r.d===nk}))S.dirty[nk]=1}
       if(!j.prefs){S.prefsDirty=true;if(!S.prefsU)S.prefsU=now}S.jInit=true;save('jInit',true);save('dirty',S.dirty);save('notes',S.notes)}
     if(S.cfg.login&&S.accounts.length&&!S.accounts.some(function(x){return String(x.login)===String(S.cfg.login)}))S.cfg.login='';   // selected account was removed
-    if(!S.cfg.login&&S.accounts.length===1)S.cfg.login=String(S.accounts[0].login);
     S.lastSync=Date.now();window.__rajFull=true;if(j.serverMs){S.sTime=j.serverMs;save('sTime',S.sTime)}
     save('trades',S.trades);save('accounts',S.accounts);save('lastSync',S.lastSync);save('cfg',S.cfg);
     syncing=false;invalidate();renderAll();pushJournal();askOwner();
@@ -1057,7 +1056,7 @@ function renderBanners(){
     if(dw===1&&S.ui.wkSeen!==dk(startOfWeek())&&D.list.some(function(x){return x.utc>=startOfWeek().getTime()/1000-7*86400&&x.utc<startOfWeek().getTime()/1000}))A.push({c:'gold',p:7,go:'stat',h:'📋 Last week\'s report card is ready — tap to see it'})}
   if(S.ui.news.on){var now=Date.now()/1000,nb=newsByDay(),tk=dk(new Date());
     var hi=function(k){return (nb[k]||[]).filter(function(n){return n.imp===3&&!n.allDay}).sort(function(a,b){return a.utc-b.utc})};
-    var relTxt=function(n){var g=goldBias(n);return (g?gbChip(g)+' ':'<span class="ib i3">HIGH</span> ')+esc(n.cur)+' '+esc(n.name)+' · '+inTxt(n.utc-now)+(n.act?' · A '+esc(n.act)+(n.fc?' / F '+esc(n.fc):''):(n.fc||n.prev)?' · waiting for result':'')};
+    var relTxt=function(n){return '<span class="ib i3">HIGH</span> '+esc(n.cur)+' '+esc(n.name)+' · '+inTxt(n.utc-now)+(n.act?' · A '+esc(n.act)+(n.fc?' / F '+esc(n.fc):''):(n.fc||n.prev)?' · waiting for result':'')};
     var upTxt=function(n){return '<span class="ib i3">HIGH</span> '+esc(n.cur)+' '+esc(n.name)+' — '+inTxt(n.utc-now)};
     var L=hi(tk);
     if(L.length){ // today's high news stay in the header all day
@@ -1065,8 +1064,7 @@ function renderBanners(){
       var fresh=past.filter(function(n){return now-n.utc<1800}).pop();
       if(fresh)A.push({nw:1,c:'gold',d:tk,h:relTxt(fresh)});
       else if(up.length)A.push({nw:1,c:up[0].utc-now<1800?'red':'gold',d:tk,h:upTxt(up[0])});
-      else{var nb2=0,ns2=0;past.forEach(function(n){var g=goldBias(n);if(g){if(g.buy)nb2++;else ns2++}});
-        A.push({nw:1,c:'gold',d:tk,h:'All released'+(nb2||ns2?' · '+(nb2?'<span class="gb buy">'+nb2+' BUY ↑</span> ':'')+(ns2?'<span class="gb sell">'+ns2+' SELL ↓</span>':''):' · tap to see results')})}
+      else A.push({nw:1,c:'gold',d:tk,h:'All released · tap to see results'})
     }else{var nx=null;for(var k in nb)hi(k).forEach(function(n){if(n.utc>now&&n.utc-now<86400&&(!nx||n.utc<nx.utc))nx=n});
       if(nx)A.push({nw:1,c:nx.utc-now<1800?'red':'gold',d:dk(new Date(nx.utc*1000)),h:upTxt(nx)})}}
   // news always first, then red alerts, then the rest
@@ -1078,9 +1076,8 @@ function renderBanners(){
         if(L.length){var nw=Date.now()/1000,nxt=null;L.forEach(function(n){if(n.utc>nw&&!nxt)nxt=n});
           B=A.filter(function(x){return !x.nw});
           box='<div class="ndbox" data-d="'+nd+'" style="cursor:pointer"><div class="hd"><span class="ncount num">'+L.length+'</span>High-impact news · '+(nd===dk(new Date())?'today':new Date(L[0].utc*1000).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))+'</div>'+
-            L.map(function(n){var past=n.utc<=nw,g=past?goldBias(n):null,r;
+            L.map(function(n){var past=n.utc<=nw,r;
               if(!past)r='<span class="soon">'+inTxt(n.utc-nw)+'</span>';
-              else if(g)r=gbChip(g);
               else if(n.act)r='A '+esc(n.act)+(n.fc?' / F '+esc(n.fc):'');
               else r=(n.fc||n.prev)?'<span class="mut">waiting…</span>':'<span class="mut">done</span>';
               return '<div class="nl num'+(past?' past':'')+(n===nxt?' nxt':'')+'"><span class="tm">'+new Date(n.utc*1000).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',hour12:false})+'</span><span class="nmx">'+esc(n.cur)+' '+esc(n.name)+'</span><span class="rs">'+r+'</span></div>'}).join('')+'</div>'}}
@@ -1264,7 +1261,7 @@ function renderHistory(){
     var k=dk(new Date(t.utc*1000));
     if(k!==last){last=k;h+='<button class="dh" data-d="'+k+'"><span>'+new Date(k+'T00:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})+'</span><span class="mut" style="font-weight:600">· '+dsum[k].n+'t</span><div class="sp"></div><span class="num '+cls(dsum[k].p)+'">'+money(dsum[k].p,true)+'</span></button>'}
     var tm=new Date(t.utc*1000).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}),hold=t.openTime>0?holdTxt(t.utc-t.openTime):'';
-    h+='<button class="hrow" data-d="'+k+'"><span class="side '+t.side+'">'+t.side+'</span><div class="sp" style="min-width:0"><div class="row" style="gap:6px"><b>'+esc(t.symbol)+'</b><span class="mut num" style="font-size:13px">'+t.volume+'</span>'+(multiEA?'<span class="ea">'+esc(eaName(t.magic))+'</span>':'')+(D.rv[t.ticket]?'<span class="rv">REVENGE'+(D.rv[t.ticket]===2?' ↑LOT':'')+'</span>':'')+'</div>'+
+    h+='<button class="hrow" data-d="'+k+'"><span class="side '+t.side+'">'+t.side+'</span><div class="sp" style="min-width:0"><div class="row" style="gap:6px">'+accDot(t)+'<b>'+esc(t.symbol)+'</b><span class="mut num" style="font-size:13px">'+t.volume+'</span>'+(multiEA?'<span class="ea">'+esc(eaName(t.magic))+'</span>':'')+(D.rv[t.ticket]?'<span class="rv">REVENGE'+(D.rv[t.ticket]===2?' ↑LOT':'')+'</span>':'')+'</div>'+
       '<div class="mut num" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+tm+(hold?' · ⏱ '+hold:'')+(t.open?' · '+t.open+' → '+t.close:'')+'</div></div><b class="num '+cls(t.net)+'">'+money(t.net,true)+'</b></button>';
   });
   if(L.length>shown.length)h+='<button class="btn2" id="hMore" style="width:100%;margin-top:12px">Show more ('+(L.length-shown.length)+' left)</button>';
@@ -1305,7 +1302,7 @@ function openDay(k){
   x.list.slice().reverse().forEach(function(t){
     var tm=new Date(t.utc*1000).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
     var tg=tNote(t);
-    h+='<div class="tr" data-tt="'+esc(t.ticket)+'"><span class="side '+t.side+'">'+t.side+'</span><div class="sp" style="min-width:0"><b>'+esc(t.symbol)+'</b> <span class="mut num">'+t.volume+' lot</span>'+(D.rv[t.ticket]?' <span class="rv">REVENGE'+(D.rv[t.ticket]===2?' ↑LOT':'')+'</span>':'')+
+    h+='<div class="tr" data-tt="'+esc(t.ticket)+'"><span class="side '+t.side+'">'+t.side+'</span><div class="sp" style="min-width:0">'+accDot(t)+'<b>'+esc(t.symbol)+'</b> <span class="mut num">'+t.volume+' lot</span>'+(D.rv[t.ticket]?' <span class="rv">REVENGE'+(D.rv[t.ticket]===2?' ↑LOT':'')+'</span>':'')+
       '<div class="mut num" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+tm+(t.openTime>0?' · ⏱ '+holdTxt(t.utc-t.openTime):'')+' · '+(t.open?t.open+' → ':'')+t.close+(Object.keys(magics()).length>1?' · '+esc(eaName(t.magic)):'')+(t.comment?' · '+esc(t.comment):'')+'</div>'+
       (tg.length?'<div>'+tg.map(function(g){return '<span class="ttg '+(SETUPS.indexOf(g)>=0?'s':'m')+'">'+esc(g)+'</span>'}).join('')+'</div>':'<div class="ttadd">+ tag setup / mistake</div>')+
       (D.stk[t.ticket]?'<span class="ttg m">STACKED ×'+D.stk[t.ticket]+'</span>':'')+'</div>'+
@@ -1711,18 +1708,11 @@ function shareReport(){
 /* ---------- settings ---------- */
 function renderSettings(){
   renderCode();
-  var D=data(),last=D.list.length?D.list[D.list.length-1]:null,em=eaAgeMin();
-  var rows=[['App last checked',S.lastSync?ago(S.lastSync):'never'],['MT5 last sent',em==null?'unknown':(em<1?'just now':em+' min ago'),em!=null&&em>=lateMin()],['Trades on phone',D.list.length],['Newest trade',last?new Date(last.utc*1000).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—']];
-  $('sDiag').innerHTML='<div class="lbl" style="margin-bottom:4px">Sync status</div>'+rows.map(function(r){return '<div class="row" style="font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)"><span class="mut">'+r[0]+'</span><div class="sp"></div><b class="'+(r[2]?'neg':'')+'">'+r[1]+'</b></div>'}).join('')+
-    '<div class="mut" style="font-size:11.5px;margin-top:8px;line-height:1.5">MT5 sends after every closed trade and every few minutes. If "MT5 last sent" is old, check the PC (asleep, MT5 closed, or EA stopped). If it\'s recent but a trade is missing, pull down on the Calendar to refresh.</div>';
   $('nOn').classList.toggle('on',!!S.ui.news.on);$('nOpts').style.display=S.ui.news.on?'block':'none';
   [].forEach.call(document.querySelectorAll('#nImp button'),function(b){b.classList.toggle('on',!!S.ui.news.imp[b.getAttribute('data-i')])});
   if(document.activeElement!==$('nCur'))$('nCur').value=S.ui.news.cur||'';
   [].forEach.call(document.querySelectorAll('#themeSeg button'),function(b){b.classList.toggle('on',b.getAttribute('data-t')===S.ui.theme)});
   $('zVal').textContent=Math.round(curZoom()*100)+'%';
-  if(S.accounts.length>1){$('acctField').style.display='block';
-    $('sAcct').innerHTML='<option value="">All accounts</option>'+S.accounts.map(function(a){return '<option value="'+a.login+'"'+(String(a.login)===String(S.cfg.login)?' selected':'')+'>'+esc(a.account)+' ('+esc(a.server||'')+')</option>'}).join('');
-  }else $('acctField').style.display='none';
 }
 
 /* ---------- codes and sharing ---------- */
@@ -1791,7 +1781,7 @@ function askOwner(){
     ownerAct({type:a?'account':'device',id:id,allow:x==='1'}).then(function(){el.remove();askOwner()},function(){el.remove()})};
 }
 function ownerAct(body){return api(S.cfg.code,'',body).then(function(){
-    if(body.type==='account')S.acc.forEach(function(x){if(x.id===body.id)x.st=body.allow?'ok':'no'});
+    if(body.type==='account'){S.acc.forEach(function(x){if(x.id===body.id)x.st=body.allow?'ok':body.keep?'old':'no'});invalidate()}
     if(body.type==='device')S.devices=S.devices.filter(function(x){if(x.id===body.id){if(!body.allow)return false;x.ok=true}return true});
     if(body.type==='others'){S.devices=S.devices.filter(function(x){return x.me});S.share=''}
     cKey='';renderSettings();return doSync(false).catch(function(){})},function(e){toast(e.message);throw e})}
@@ -1799,8 +1789,22 @@ function whoBox(){
   var line=function(n,sub,btns){return '<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line);gap:8px"><div style="min-width:0"><b style="font-size:14px;overflow-wrap:anywhere">'+esc(n)+'</b><div class="small">'+sub+'</div></div><div class="sp"></div>'+btns+'</div>'},
    bt=function(a,id,t,red){return '<button class="btn2" data-a="'+a+'" data-c="'+esc(id)+'"'+(red?' style="color:var(--loss);flex:none"':' style="flex:none"')+'>'+t+'</button>'};
   return '<div class="lbl" style="margin:16px 0 2px">Phones and people</div>'+S.devices.map(function(d){return line(d.name+(d.me?' (this phone)':''),(d.ok?(d.role==='own'?'Full access':'Can only look'):'<b class="warn">Waiting for you</b>')+' · '+new Date(d.t).toLocaleDateString(undefined,{day:'numeric',month:'short'}),(d.ok?'':bt('dok',d.id,'Allow'))+(d.me?'':bt('dno',d.id,'Remove',1)))}).join('')+
-   (S.devices.length>1?'<button class="btn2" data-a="others" style="color:var(--loss);margin-top:10px">Log out all other phones</button>':'')+
-   (S.acc.length?'<div class="lbl" style="margin:16px 0 2px">MT5 accounts</div>'+S.acc.map(function(x){return line(x.name,esc(x.server)+' · '+(x.st==='ok'?'In your journal':x.st==='no'?'Removed':'<b class="warn">Waiting for you</b>'),(x.st==='ok'?'':bt('aok',x.id,'Add'))+(x.st==='no'?'':bt('ano',x.id,'Remove',1)))}).join(''):'')}
+   ''}
+// Settings → My accounts: one line per MT5 account with its status
+function accBox(){
+  var now=Date.now(),L=S.acc.slice().sort(function(a,b){var o={ok:0,wait:1,old:2,no:3};return o[a.st]-o[b.st]}),ok=L.filter(function(x){return x.st==='ok'||x.st==='old'});
+  var st=function(x){if(x.st==='no')return '<span class="mut">Removed</span>';if(x.st==='old')return '<span class="mut">Stopped · history kept</span>';if(x.st==='wait')return '<b class="warn">Waiting for you</b>';
+    var t=Date.parse(x.last),m=isNaN(t)?null:Math.max(0,Math.round((now-t)/60000));if(m==null)return '<span class="mut">No data yet</span>';
+    var a=m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago';return m<15?'<b class="pos">● Connected</b> · '+a:'<b class="warn">● Last sync '+a+'</b>'};
+  var h=ok.length>1?'<div class="lbl" style="margin-top:2px">Show</div><div class="ach"><button data-a="show" data-c="" class="'+(S.cfg.login?'':'on')+'">All accounts</button>'+ok.map(function(x){return '<button data-a="show" data-c="'+esc(x.id)+'" class="'+(String(S.cfg.login)===x.id?'on':'')+'"><i class="adot" style="background:'+accColor(x.id)+'"></i>'+esc(accName(x.id,x.name))+(x.st==='old'?' (old)':'')+'</button>'}).join('')+'</div>':'';
+  h+='<div class="alist2">'+(L.length?L.map(function(x){var cent=isCent(x.id);return '<div class="arow"><i class="adot" style="background:'+(x.st==='ok'?accColor(x.id):'var(--line2)')+';width:11px;height:11px"></i><div style="min-width:0;flex:1"><button data-a="ren" data-c="'+esc(x.id)+'" style="font-weight:700;font-size:15px;text-align:left;overflow-wrap:anywhere">'+esc(accName(x.id,x.name))+' <span class="mut" style="font-size:12px">✎</span></button><div class="small">'+esc(x.server)+(x.server?' · ':'')+st(x)+'</div></div>'+
+    (rmOpen===x.id?'</div><div class="row" style="gap:8px;padding:0 0 12px;flex-wrap:wrap;border-bottom:1px solid var(--line)"><span class="small" style="width:100%">Stop this account? Its past trades can stay in the app.</span><button class="btn" data-a="rmkeep" data-c="'+esc(x.id)+'" style="flex:1;padding:10px">Keep history</button><button class="btn2" data-a="rmdel" data-c="'+esc(x.id)+'" style="flex:1;color:var(--loss)">Delete trades</button><button class="btn2" data-a="rmno" style="flex:none">Cancel</button>':
+    x.st==='old'?'<button class="btn2" data-a="rmdel" data-c="'+esc(x.id)+'" style="flex:none;padding:7px 10px;font-size:12.5px;color:var(--loss)">Delete</button>':
+    x.st==='ok'?'<button class="btn2" data-a="cent" data-c="'+esc(x.id)+'" style="flex:none;padding:7px 10px;font-size:12.5px'+(cent?';color:var(--gold);border-color:var(--gold)':'')+'">'+(cent?'Cent ✓':'Cent')+'</button><button class="btn2" data-a="rm" data-c="'+esc(x.id)+'" style="flex:none;padding:7px 10px;font-size:12.5px;color:var(--loss)">Remove</button>':'<button class="btn2" data-a="aok" data-c="'+esc(x.id)+'" style="flex:none;padding:7px 10px;font-size:12.5px">Add</button>')+'</div>'}).join(''):'<p class="small">No account yet. Put the EA on a chart.</p>')+'</div>';
+  h+='<div id="addBox" style="display:none;margin-top:10px"><p class="small">Put the EA on a chart in the new account\'s terminal and type the 6 numbers it shows.</p>'+PININ('aIn')+'<div class="cmsg" id="aMsg"></div><button class="btn" data-a="addgo">Add</button></div>'+
+    '<button class="btn" data-a="addacc" id="addBtn" style="width:100%;margin-top:12px">+ Add account</button>'+
+    '<p class="small" style="margin-top:10px">Tick <b>Cent</b> on cent accounts, so totals show in dollars.</p>';
+  return h}
 function msgTo(el){return function(t,bad){el.innerHTML='<span class="'+(bad?'neg':'mut')+'">'+esc(t)+'</span>'}}
 function views(){try{return JSON.parse(raw('rjtj_views')||'[]').filter(function(v){return tidyCode(v.c)})}catch(e){return []}}
 function addView(c){var v=views();if(!v.some(function(x){return x.c===c})){v.push({c:c,n:'Shared journal '+(v.length+1)});raw('rjtj_views',JSON.stringify(v))}openView(c)}
@@ -1811,12 +1815,13 @@ function dropView(c){raw('rjtj_views',JSON.stringify(views().filter(function(x){
 function copy(t){var ok=function(){toast('Copied')};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,function(){toast(t)});else toast(t)}
 var cKey='';
 function renderCode(){
-  var act=document.activeElement;if(act&&(act.id==='cIn'||act.id==='vIn'))return;
-  var key=[S.cfg.code,S.share,VIEW,S.demo,JSON.stringify(S.devices),JSON.stringify(S.acc),raw('rjtj_views')].join('|');if(key===cKey&&$('cBox').innerHTML)return;cKey=key;
+  var act=document.activeElement;if(act&&(act.id==='cIn'||act.id==='vIn'||act.id==='aIn'))return;if($('addBox')&&$('addBox').style.display==='block')return;
+  var key=[rmOpen,S.cfg.code,S.cfg.login,JSON.stringify(S.am),Math.floor(Date.now()/60000),S.share,VIEW,S.demo,JSON.stringify(S.devices),JSON.stringify(S.acc),raw('rjtj_views')].join('|');if(key===cKey&&$('cBox').innerHTML)return;cKey=key;
   var c=S.cfg.code||'',h='';
   if(VIEW)h='<p class="small">You are looking at a journal someone shared with you. You cannot change it.</p><button class="btn" data-a="home" style="margin-top:10px">Back to my journal</button>';
-  else if(cloud())h='<div class="codebox"><span class="pos" style="letter-spacing:0">✓ Connected</span><button class="btn2" data-a="off">Disconnect</button></div>';
+  else if(cloud())h=accBox();
   else h='<p class="small">Type the 6 numbers shown on your MT5 chart.</p>'+PININ('cIn')+'<div class="cmsg" id="cMsg"></div><button class="btn" data-a="join">Connect</button>';
+  if(cloud()&&!VIEW)h+='<button class="btn2" data-a="everyone" style="width:100%;margin-top:14px;color:var(--loss);border-color:var(--loss)">Disconnect all devices</button><p class="small" style="margin-top:6px">Logs out every phone and person, this one too. Your accounts and trades stay. Connect again with new numbers from MT5.</p>';
   if(!VIEW)h+='<div class="lbl" style="margin:18px 0 0">Your app link</div><div class="codebox" style="letter-spacing:0"><span style="font-size:13.5px">'+SITE+'</span><button class="btn2" data-a="site">Copy</button></div><p class="small">Paste it in MT5 in two places:<br>1. The EA\'s <b>Inputs</b>, first line.<br>2. Tools → Options → Expert Advisors. Tick <b>Allow WebRequest for listed URL</b> and add it.</p>';
   $('cBox').innerHTML=h;
   $('dDel').style.display=cloud()&&!VIEW?'':'none';
@@ -1835,11 +1840,28 @@ function codeAct(e){var b=e.target.closest('button[data-a]');if(!b)return;var a=
   else if(a==='view')openView(c);else if(a==='drop'){api(c,'',{type:'leave'}).catch(function(){});dropView(c)}
   else if(a==='dok'||a==='dno'){if(a==='dok'||confirm('Remove this? It can no longer open your journal.'))ownerAct({type:'device',id:c,allow:a==='dok'}).catch(function(){})}
   else if(a==='aok'||a==='ano'){if(a==='aok'||confirm('Remove this MT5 account? Its trades are deleted from your journal.'))ownerAct({type:'account',id:c,allow:a==='aok'}).catch(function(){})}
+  else if(a==='rm'){rmOpen=c;again()}else if(a==='rmno'){rmOpen='';again()}
+  else if(a==='rmkeep'){rmOpen='';ownerAct({type:'account',id:c,allow:false,keep:true}).then(function(){toast('Stopped. History kept: choose it under Show.')},function(){})}
+  else if(a==='rmdel'){if(confirm('Delete all trades of this account from the app? This cannot be undone.')){rmOpen='';if(String(S.cfg.login)===c){S.cfg.login='';save('cfg',S.cfg)}ownerAct({type:'account',id:c,allow:false}).catch(function(){})}}
+  else if(a==='show'){S.cfg.login=c||'';save('cfg',S.cfg);invalidate();again();renderAll()}
+  else if(a==='ren'){var cur=accName(c,(S.acc.filter(function(x){return x.id===c})[0]||{}).name),nm=prompt('Name for this account:',cur);if(nm!=null){nm=nm.trim().slice(0,30);var m=S.am[c]||{};if(nm)m.n=nm;else delete m.n;S.am[c]=m;save('am',S.am);markPrefs();pushJournal();invalidate();again();renderAll()}}
+  else if(a==='cent'){var m2=S.am[c]||{};m2.c=!m2.c;S.am[c]=m2;save('am',S.am);markPrefs();pushJournal();invalidate();again();renderAll();toast(m2.c?'Cent account: shown in dollars':'Shown as dollars')}
+  else if(a==='addacc'){$('addBox').style.display='block';$('addBtn').style.display='none';$('aIn').focus()}
+  else if(a==='addgo')addAcc($('aIn').value);
+  else if(a==='everyone'){if(confirm('Disconnect all devices?\n\nEvery phone and person is logged out, this phone too. Your accounts and trades stay online.')){b.disabled=true;api(S.cfg.code,'',{type:'everyone'}).then(function(){wipe('All devices were disconnected. Type the 6 numbers from your MT5 chart to connect again.')},function(x){b.disabled=false;toast(x.message)})}}
   else if(a==='others'){if(confirm('Log out every phone and person except this phone?'))ownerAct({type:'others'}).then(function(){toast('Done')},function(){})}
   else if(a==='off'){if(confirm('Disconnect this phone? Your journal stays online. To connect again, tap Connect phone or Add phone on your MT5 chart.')){b.disabled=true;var bye=function(){wipe()};api(S.cfg.code,'',{type:'leave'}).then(bye,bye)}}
   else if(a==='share'||a==='unshare'){b.disabled=true;api(S.cfg.code,'',{type:a}).then(function(j){S.share=j.share||'';again();toast(a==='share'?'Share code ready':'Sharing stopped')}).catch(function(x){b.disabled=false;toast(x.message)})}
   else if(a==='send'){var u=location.origin+'/#'+S.share,t='See my trading journal in RJ Trade Journal. My share code: '+S.share;if(navigator.share)navigator.share({text:t,url:u}).catch(function(){});else copy(t+' '+u)}
 }
+var adding=false,rmOpen='';
+function addAcc(v){var pin=String(v||'').replace(/\D/g,''),msg=msgTo($('aMsg'));if(pin.length!==6){msg('Type all 6 numbers.',1);return}
+  if(adding)return;adding=true;msg('Adding…');
+  api(S.cfg.code,'',{type:'addacct',pin:pin}).then(function(j){adding=false;
+    if(j.same){msg('This account is already in your app.');return}
+    toast('Added '+((j.names||[]).join(', ')||'account'));$('addBox').style.display='none';cKey='';S.sTime=0;save('sTime',0);doSync(false).catch(function(){}).then(function(){cKey='';renderSettings()})},
+   function(e){adding=false;msg(e.code==='other app'?'That terminal is already connected to another phone\'s app, so it can\'t be added here.':e.message,1)})}
+$('cBox').addEventListener('input',function(e){if(e.target.id==='aIn'&&/^\d{3}\s?\d{3}$/.test(e.target.value.trim())){e.target.blur();addAcc(e.target.value)}});
 function pushOff(){S.notes={};S.dirty={};S.prefsDirty=false;save('notes',S.notes);save('dirty',S.dirty);save('prefsDirty',false);resetLocal();location.reload()}
 $('cBox').onclick=codeAct;$('shBox').onclick=codeAct;
 var joining=false;
@@ -1968,7 +1990,6 @@ $('nOn').onclick=function(){S.ui.news.on=!S.ui.news.on;save('ui',S.ui);renderAll
 $('nImp').onclick=function(e){var b=e.target.closest('button');if(!b)return;var i=b.getAttribute('data-i');S.ui.news.imp[i]=!S.ui.news.imp[i];save('ui',S.ui);renderAll()};
 $('nCur').oninput=function(){S.ui.news.cur=this.value.toUpperCase();save('ui',S.ui);invalidate();renderCal();renderBanners()};
 $('repBtn').onclick=openReport;
-$('sAcct').onchange=function(){S.cfg.login=this.value;save('cfg',S.cfg);renderAll()};
 function makeDemoNews(){
   var N=[[3,'Non-Farm Payrolls','K'],[3,'CPI m/m','%'],[3,'FOMC Statement',''],[3,'Fed Chair Powell Speaks',''],[2,'ISM Manufacturing PMI',''],[2,'Retail Sales m/m','%'],[2,'Unemployment Claims','K'],[2,'PPI m/m','%'],[1,'Crude Oil Inventories','M'],[1,'Consumer Credit m/m','B'],[1,'10-y Bond Auction','%']],out={},id=1,now=new Date();now.setHours(0,0,0,0);
   for(var d=-40;d<=14;d++){var day=new Date(now);day.setDate(now.getDate()+d);if(day.getDay()===0||day.getDay()===6)continue;
@@ -1981,7 +2002,6 @@ function makeDemoNews(){
 }
 $('dDemo').onclick=function(){if(ready()&&!S.demo&&!confirm('Show demo data? Use Re-download trades to return to yours.'))return;S.demo=true;S.trades=makeDemo();S.news=makeDemoNews();S.newsTime=0;save('news',S.news);var nowS=Math.floor(Date.now()/1000);S.accounts=[{login:'demo',account:'Demo',server:'Demo',balance:250,equity:243.6,floating:-6.4,lastSync:new Date().toISOString(),
   positions:[{t:1,s:'XAUUSD',d:'BUY',v:0.03,o:2641.25,c:2639.10,sl:2632.00,tp:2655.00,p:-6.45,ot:nowS-2400,m:1001},{t:2,s:'XAUUSD',d:'SELL',v:0.02,o:2643.80,c:2639.10,sl:0,tp:2630.00,p:9.40,ot:nowS-600,m:0}]}];save('demo',true);save('trades',S.trades);save('accounts',S.accounts);go('cal');toast('Demo loaded')};
-$('dReset').onclick=function(){if(S.demo){S.demo=false;save('demo',false)}S.trades={};S.lastSync=0;save('trades',{});S.news={};S.newsTime=0;save('news',{});save('newsTime',0);renderAll();doSync(true).catch(function(){})};
 $('dExport').onclick=function(){var b=new Blob([JSON.stringify({notes:S.notes,goals:S.goals,rules:S.rules,eaNames:S.eaNames},null,2)],{type:'application/json'});
   var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='RJ_journal_backup_'+dk(new Date())+'.json';a.click()};
 
@@ -2041,7 +2061,7 @@ function tradeTable(L,mini){
   L.forEach(function(t){var k=dk(new Date(t.utc*1000)),tg=tNote(t),fl='';
     if(D.stk[t.ticket])fl+='<span class="ttg m">STACKED</span>';if(D.rv[t.ticket])fl+='<span class="ttg m">REVENGE</span>';
     var tagH=tg.map(function(g){return '<span class="ttg '+(SETUPS.indexOf(g)>=0?'s':'m')+'">'+esc(g)+'</span>'}).join('')+fl;
-    var cells={utc:'<td class="num">'+dlab(k,!mini)+' '+hmT(t.utc)+'</td>',symbol:'<td><b>'+esc(t.symbol)+'</b></td>',side:'<td><span class="side '+t.side+'">'+t.side+'</span></td>',volume:'<td class="r num">'+t.volume+'</td>',
+    var cells={utc:'<td class="num">'+dlab(k,!mini)+' '+hmT(t.utc)+'</td>',symbol:'<td>'+accDot(t)+'<b>'+esc(t.symbol)+'</b></td>',side:'<td><span class="side '+t.side+'">'+t.side+'</span></td>',volume:'<td class="r num">'+t.volume+'</td>',
       open:'<td class="r num">'+(t.open||'')+'</td>',close:'<td class="r num">'+(t.close||'')+'</td>',hold:'<td class="r num mut">'+(t.openTime>0?holdTxt(t.utc-t.openTime):'')+'</td>',
       net:'<td class="r num '+cls(t.net)+'"><b>'+money(t.net,true)+'</b></td>',spr:'<td class="r num mut">'+(sprCost(t)?money(sprCost(t)):'')+'</td>',ea:'<td class="mut">'+(multi||t.magic?esc(eaName(t.magic)):'Manual')+'</td>',tags:'<td>'+(tagH||'<span class="mut" style="font-size:11px">+ tag</span>')+'</td>'};
     h+='<tr data-tk="'+esc(t.ticket)+'" data-dd="'+k+'">'+cols.map(function(c){return cells[c[0]]}).join('')+'</tr>'});
@@ -2066,7 +2086,7 @@ function renderDDash(){
     '<div class="ln"><span class="mut">Spread paid</span><div class="sp"></div><b class="num">'+(spd?money(spd):'—')+'</b></div>'+
     '<div class="ln"><span class="mut">Discipline</span><div class="sp"></div><b class="num '+(r?scCls(r.score):'')+'">'+(r?r.score+'%':'—')+'</b></div>'+(r&&r.broke.length?'<div class="mut" style="font-size:12px;margin-top:2px">Broke: '+r.broke.map(function(x){return esc(x.n)}).join(', ')+'</div>':'');
   var NL=(newsByDay()[tk]||[]).filter(function(n){return n.imp>=2}).sort(function(a,b){return a.utc-b.utc}),now=Date.now()/1000;
-  $('dNews').innerHTML='<div class="h2">News today</div>'+(NL.length?NL.map(function(n){var g=n.utc<=now?goldBias(n):null;return '<div class="ln"><span class="ib i'+n.imp+'">'+IMPN[n.imp]+'</span><span class="num mut" style="min-width:62px;white-space:nowrap">'+(n.allDay?'day':hmT(n.utc))+'</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(n.cur)+' '+esc(n.name)+'</span>'+(g?gbChip(g):n.utc>now?'<span class="mut num" style="font-size:12px">'+inTxt(n.utc-now)+'</span>':n.act?'<span class="num" style="font-size:12px">'+esc(n.act)+'</span>':'')+'</div>'}).join(''):'<div class="mut" style="font-size:13px;margin-top:6px">No medium/high news today.</div>');
+  $('dNews').innerHTML='<div class="h2">News today</div>'+(NL.length?NL.map(function(n){return '<div class="ln"><span class="ib i'+n.imp+'">'+IMPN[n.imp]+'</span><span class="num mut" style="min-width:62px;white-space:nowrap">'+(n.allDay?'day':hmT(n.utc))+'</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(n.cur)+' '+esc(n.name)+'</span>'+(n.utc>now?'<span class="mut num" style="font-size:12px">'+inTxt(n.utc-now)+'</span>':n.act?'<span class="num" style="font-size:12px">'+esc(n.act)+'</span>':'')+'</div>'}).join(''):'<div class="mut" style="font-size:13px;margin-top:6px">No medium/high news today.</div>');
   $('dToday').innerHTML=h;
   var m0=new Date(dmCur.getFullYear(),dmCur.getMonth(),1),m1=new Date(m0.getFullYear(),m0.getMonth()+1,0),mp=0;for(var k9 in D.days)if(k9>=dk(m0)&&k9<=dk(m1))mp+=D.days[k9].pnl;
   $('dMiniT').innerHTML=m0.toLocaleDateString(undefined,{month:'long',year:'numeric'})+' <span class="num '+cls(mp)+'" style="font-size:13px;margin-left:6px">'+money(mp,true)+'</span>';

@@ -67,6 +67,31 @@ export function makeHandler(store, now = () => Date.now()) {
   }
   const get = (key) => store.get(key, { type: "json" });
 
+  // a terminal added to someone's app keeps its own code, which then points at that journal
+  const idOf = async (code) => { const a = await get(`alias/${hash(code)}`); return a ? a.id : hash(code); };
+  async function tryLimit(req) {
+    const who = createHash("sha256").update("ip|" + (req.headers.get("x-nf-client-connection-ip") || "")).digest("hex").slice(0, 12);
+    let ok = false;
+    await edit("tries", () => ({ slot: 0, n: 0, ip: {} }), (t) => {
+      const slot = Math.floor(now() / PAIR_MS);
+      if (t.slot !== slot) { t.slot = slot; t.n = 0; t.ip = {}; }
+      ok = t.n < MAX_TRIES && (t.ip[who] || 0) < MAX_TRIES_IP;
+      if (!ok) return false;
+      t.n++; t.ip[who] = (t.ip[who] || 0) + 1;
+    });
+    return ok;
+  }
+  // six numbers -> the terminal's code, used once
+  async function usePin(pin) {
+    const key = `pair/${pin}`, p = await get(key);
+    if (!p) return null;
+    let won = false;
+    await edit(key, () => null, (x) => { won = !x.used && x.exp > now(); if (!won) return false; x.used = true; });
+    await store.delete(key);
+    if (!won) return null;
+    await edit(`${await idOf(p.code)}/meta`, () => null, (x) => { if (!x.pair || x.pair.pin !== pin) return false; x.pair = null; });
+    return p.code;
+  }
   const getMeta = async (id) => { const m = await get(`${id}/meta`); return m ? upgrade(m) : null; };
   // make a key for a phone. Returns [key, true if it must wait for the owner]
   async function addDevice(id, role, name, check) {
@@ -131,23 +156,10 @@ export function makeHandler(store, now = () => Date.now()) {
         if (b.type === "redeem") { // a phone types the six numbers and gets the journal's code
           const pin = String(b.pin ?? "").replace(/\D/g, "");
           if (pin.length !== 6) return fail("wrong number", 404);
-          const who = createHash("sha256").update("ip|" + (req.headers.get("x-nf-client-connection-ip") || "")).digest("hex").slice(0, 12);
-          let ok = false;
-          await edit("tries", () => ({ slot: 0, n: 0, ip: {} }), (t) => {
-            const slot = Math.floor(now() / PAIR_MS);
-            if (t.slot !== slot) { t.slot = slot; t.n = 0; t.ip = {}; }
-            ok = t.n < MAX_TRIES && (t.ip[who] || 0) < MAX_TRIES_IP;
-            if (!ok) return false;
-            t.n++; t.ip[who] = (t.ip[who] || 0) + 1;
-          });
-          if (!ok) return fail("too many tries", 429);
-          const key = `pair/${pin}`, p = await get(key);
-          if (!p) return fail("wrong number", 404);
-          let won = false;
-          await edit(key, () => null, (x) => { won = !x.used && x.exp > now(); if (!won) return false; x.used = true; });
-          await store.delete(key);
-          if (!won) return fail("wrong number", 404);
-          const d = await addDevice(hash(p.code), "own", b.name);
+          if (!(await tryLimit(req))) return fail("too many tries", 429);
+          const pc = await usePin(pin);
+          if (!pc) return fail("wrong number", 404);
+          const d = await addDevice(await idOf(pc), "own", b.name);
           return d ? reply({ ok: true, code: d[0], wait: d[1] }) : fail("wrong number", 404);
         }
         if (b.type === "ask") { // someone with a share code asks to look
@@ -160,7 +172,7 @@ export function makeHandler(store, now = () => Date.now()) {
         if (!isCode(code)) return fail("wrong code", 401);
         const ea = code.startsWith("RJ"), me = hash(code), dev = ea ? null : await get(`dev/${me}`);
         if (!ea && !dev) return fail("logged out", 401);
-        const id = ea ? me : dev.id, metaKey = `${id}/meta`, meta = await getMeta(id);
+        const id = ea ? await idOf(code) : dev.id, metaKey = `${id}/meta`, meta = await getMeta(id);
         if (!meta) return fail(ea ? "wrong code" : "logged out", 401);
         if (ea !== ["sync", "news", "pair", "mine", "logout"].includes(b.type)) return fail("not allowed", 403);
         if (!ea) {
@@ -191,7 +203,7 @@ export function makeHandler(store, now = () => Date.now()) {
             if (n >= 20) return false;
             m.acc[login] = st; m.accounts[login] = { login, account: txt(a.label, 30), server: txt(a.server, 40) };
           });
-          if (st !== "ok") return fail(st === "no" ? "removed" : "waiting", 403);
+          if (st !== "ok") return fail(st === "no" || st === "old" ? "removed" : "waiting", 403);
           const list = (Array.isArray(b.deals) ? b.deals : []).slice(0, 500).map((t) => cleanTrade(t, login)).filter(Boolean);
           const touched = list.length ? await saveTrades(id, list, false) : {};
           await edit(metaKey, none, (m) => {
@@ -258,6 +270,44 @@ export function makeHandler(store, now = () => Date.now()) {
           });
           return reply({ ok: true });
         }
+        if (b.type === "addacct") { // the owner types the six numbers from another terminal
+          const pin = String(b.pin ?? "").replace(/\D/g, "");
+          if (pin.length !== 6) return fail("wrong number", 404);
+          if (!(await tryLimit(req))) return fail("too many tries", 429);
+          const pc = await usePin(pin);
+          if (!pc) return fail("wrong number", 404);
+          const src = await idOf(pc);
+          if (src === id) return reply({ ok: true, same: true });
+          const sm = await getMeta(src);
+          if (!sm) return fail("wrong number", 404);
+          if (Object.keys(sm.devices).length) return fail("other app", 403);   // that terminal already belongs to someone's app
+          for (const m of Object.keys(sm.months)) {
+            const map = (await get(`${src}/t-${m}`)) || {}, list = Object.values(map).map(({ s, ...t }) => t);
+            const touched = await saveTrades(id, list, true);
+            await edit(metaKey, none, (x) => { Object.assign(x.months, touched); });
+          }
+          const hs = [hash(pc), ...(sm.aliases || [])];
+          for (const h of hs) await store.setJSON(`alias/${h}`, { id });
+          let names = [];
+          await edit(metaKey, none, (x) => {
+            names = [];
+            for (const l of Object.keys(sm.acc)) if (sm.acc[l] === "ok") { x.acc[l] = "ok"; x.accounts[l] = sm.accounts[l] || { login: l }; names.push(x.accounts[l].account || "Account"); }
+            x.aliases = [...new Set([...(x.aliases || []), ...hs])]; x.epoch++;
+          });
+          if (sm.pair) await store.delete(`pair/${sm.pair.pin}`);
+          const { blobs } = await store.list({ prefix: `${src}/` });
+          for (const x of blobs) await store.delete(x.key);
+          await edit("count", () => ({ n: 1 }), (c) => { c.n = Math.max(0, c.n - 1); });
+          return reply({ ok: true, names });
+        }
+        if (b.type === "everyone") { // disconnect every phone and person, this one too
+          await dropDevices(() => true);
+          const old = meta.share, op = meta.pair;
+          await edit(metaKey, none, (m) => { m.share = null; m.pair = null; });
+          if (old) await store.delete(`share/${hash(tidyCode(old))}`);
+          if (op) await store.delete(`pair/${op.pin}`);
+          return reply({ ok: true });
+        }
         if (b.type === "share") {
           if (meta.share) return reply({ ok: true, share: meta.share });
           const c = showCode(makeCode("SH"));
@@ -285,10 +335,10 @@ export function makeHandler(store, now = () => Date.now()) {
         if (b.type === "account") { // the owner allows or removes an MT5 account
           const l = dig(b.id); if (!meta.acc[l]) return fail("bad data", 400);
           await edit(metaKey, none, (m) => {
-            m.acc[l] = b.allow ? "ok" : "no"; m.epoch++;
-            if (!b.allow && m.accounts[l]) m.accounts[l] = { login: l, account: m.accounts[l].account, server: m.accounts[l].server };
+            m.acc[l] = b.allow ? "ok" : b.keep ? "old" : "no"; m.epoch++;
+            if (!b.allow && !b.keep && m.accounts[l]) m.accounts[l] = { login: l, account: m.accounts[l].account, server: m.accounts[l].server };
           });
-          if (!b.allow) for (const k of Object.keys(meta.months)) await edit(`${id}/t-${k}`, () => null, (map) => {
+          if (!b.allow && !b.keep) for (const k of Object.keys(meta.months)) await edit(`${id}/t-${k}`, () => null, (map) => {
             let ch = false; for (const x in map) if (map[x].login === l) { delete map[x]; ch = true; } return ch ? undefined : false;
           });
           return reply({ ok: true });
@@ -297,6 +347,7 @@ export function makeHandler(store, now = () => Date.now()) {
           if (meta.share) await store.delete(`share/${hash(tidyCode(meta.share))}`);
           if (meta.pair) await store.delete(`pair/${meta.pair.pin}`);
           await dropDevices(() => true);
+          for (const h of meta.aliases || []) await store.delete(`alias/${h}`);
           const { blobs } = await store.list({ prefix: `${id}/` });
           for (const x of blobs) if (x.key !== metaKey) await store.delete(x.key);
           await store.delete(metaKey);
@@ -312,18 +363,18 @@ export function makeHandler(store, now = () => Date.now()) {
       const meta = dev ? await getMeta(dev.id) : null, self = meta && meta.devices[me];
       if (!self) return fail("logged out", 401);
       if (!self.ok) return fail("waiting", 403);
-      const id = dev.id, viewer = self.role !== "own", hidden = (l) => !!meta.acc[l] && meta.acc[l] !== "ok";
+      const id = dev.id, viewer = self.role !== "own", hidden = (l) => !!meta.acc[l] && meta.acc[l] !== "ok" && meta.acc[l] !== "old";
       const q = new URL(req.url).searchParams, since = num(q.get("since")), ssince = num(q.get("ssince")), serverMs = now();
       const months = Object.keys(meta.months).filter((m) => (ssince ? meta.months[m] >= ssince : !since || m >= ym(since)));
       const maps = await Promise.all(months.map((m) => get(`${id}/t-${m}`)));
       const trades = [];
       for (const map of maps) for (const k in map || {}) { const { s, ...t } = map[k]; if (!hidden(t.login) && (ssince ? s >= ssince : t.utc >= since)) trades.push(t); }
-      const out = { ok: true, viewer, trades, accounts: Object.values(meta.accounts).filter((x) => meta.acc[x.login] === "ok"), epoch: meta.epoch, serverMs };
+      const out = { ok: true, viewer, trades, accounts: Object.values(meta.accounts).filter((x) => meta.acc[x.login] === "ok" || meta.acc[x.login] === "old"), epoch: meta.epoch, serverMs };
       if (q.get("news")) { const ns = num(q.get("nsince")), map = (await get(`${id}/news`)) || {}; out.news = Object.values(map).filter((n) => n.s >= ns).map(({ s, ...n }) => n); out.newsTime = serverMs - 180000; }
       if (!viewer) {
         out.share = meta.share;
         out.devices = Object.entries(meta.devices).map(([h, d]) => ({ id: pub(h), name: d.name, role: d.role, ok: d.ok, t: d.t, me: h === me }));
-        out.acc = Object.keys(meta.acc).map((l) => ({ id: l, st: meta.acc[l], name: meta.accounts[l]?.account || "Account", server: meta.accounts[l]?.server || "" }));
+        out.acc = Object.keys(meta.acc).map((l) => ({ id: l, st: meta.acc[l], name: meta.accounts[l]?.account || "Account", server: meta.accounts[l]?.server || "", last: meta.accounts[l]?.lastSync || "" }));
         if (q.get("journal")) { const js = num(q.get("jsince")), j = (await get(`${id}/journal`)) || { notes: {}, prefs: null }; out.journal = Object.values(j.notes).filter((n) => n.s >= js).map(({ s, ...n }) => n); out.journalTime = serverMs - 180000; out.prefs = j.prefs || undefined; }
       }
       return reply(out);
