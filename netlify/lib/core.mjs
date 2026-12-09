@@ -59,7 +59,10 @@ function about(req) {
 const reply = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const fail = (error, status) => reply({ ok: false, error }, status);
 
-export function makeHandler(store, now = () => Date.now()) {
+export function makeHandler(store, now = () => Date.now(), opts = {}) {
+  const ADMIN = String(opts.admin || "");
+  const ADMIN_HASH = "d3a5d46b1f4300d2ef44318edd56e75bcc80ff99c110338058c1b093331af611"; // one-way fingerprint of the owner key (the key itself is not in the code)
+  const isAdmin = (k) => !!k && ((ADMIN && String(k) === ADMIN) || hash(String(k)) === ADMIN_HASH);
   // Read, change and write back, retrying if something else wrote in between.
   async function edit(key, start, fn) {
     for (let i = 0; i < 8; i++) {
@@ -154,6 +157,26 @@ export function makeHandler(store, now = () => Date.now()) {
         let b; try { b = JSON.parse(raw); } catch { return fail("bad data", 400); }
         if (!b || typeof b !== "object") return fail("bad data", 400);
 
+        // payment screenshot: stored under a long random id; the link goes to the owner by email
+        if (b.type === "proof") {
+          const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(b.img || ""));
+          if (!m || m[2].length > 1_400_000) return fail("bad image", 400);
+          const pid = Array.from({ length: 24 }, () => ALPHA[randomInt(ALPHA.length)]).join("");
+          await store.setJSON(`proof/${pid}`, { type: m[1], d: m[2], t: now() });
+          return reply({ ok: true, id: pid });
+        }
+        // owner tools for reviews (key kept in the hosting settings, never in the app)
+        if (b.type === "admin") {
+          if (!isAdmin(b.key)) return fail("not allowed", 403);
+          const { blobs } = await store.list({ prefix: "review/" });
+          if (b.rid) {
+            const k = `review/${String(b.rid).replace(/[^a-f0-9]/g, "")}`;
+            if (b.del) await store.delete(k); else await edit(k, () => null, (r) => { r.ok = !!b.ok; });
+          }
+          const all = [];
+          for (const x of blobs) { const r = await get(x.key); if (r) all.push({ id: x.key.slice(7), ...r }); }
+          return reply({ ok: true, reviews: all.sort((a, c) => c.t - a.t) });
+        }
         if (b.type === "new") {
           let room = false;
           await edit("count", () => ({ n: 0 }), (c) => { room = c.n < MAX_JOURNALS; if (!room) return false; c.n++; });
@@ -299,6 +322,14 @@ export function makeHandler(store, now = () => Date.now()) {
           });
           return reply({ ok: true, linked: (owners(meta) > 0) });
         }
+        if (b.type === "review") { // one review per journal; shown only after the owner approves it
+          const stars = Math.max(1, Math.min(5, Math.round(num(b.stars))));
+          const text = String(b.text || "").replace(/[<>]/g, "").trim().slice(0, 600);
+          const name = txt(b.name, 40).trim() || "Trader";
+          if (text.length < 3) return fail("bad data", 400);
+          await store.setJSON(`review/${id.slice(0, 16)}`, { stars, name, text, t: now(), ok: false });
+          return reply({ ok: true });
+        }
         if (b.type === "journal") {
           const stamp = now();
           await edit(`${id}/journal`, () => ({ notes: {}, prefs: null }), (j) => {
@@ -401,6 +432,17 @@ export function makeHandler(store, now = () => Date.now()) {
       }
 
       if (req.method !== "GET") return fail("not allowed", 405);
+      const qq = new URL(req.url).searchParams;
+      if (qq.get("proof")) {
+        const p = await get(`proof/${String(qq.get("proof")).replace(/[^A-Z0-9]/g, "")}`);
+        if (!p) return new Response("Not found", { status: 404 });
+        return new Response(Buffer.from(p.d, "base64"), { headers: { "content-type": "image/" + p.type, "cache-control": "private, max-age=86400" } });
+      }
+      if (qq.get("reviews")) {
+        const { blobs } = await store.list({ prefix: "review/" }), out = [];
+        for (const x of blobs) { const r = await get(x.key); if (r && r.ok) out.push({ stars: r.stars, name: r.name, text: r.text, t: r.t }); }
+        return reply({ ok: true, reviews: out.sort((a, c) => c.t - a.t).slice(0, 30) });
+      }
       if (!isCode(code) || code.startsWith("RJ") || code.startsWith("SH")) return fail("wrong code", 401);
       const me = hash(code), dev = await get(`dev/${me}`);
       const meta = dev ? await getMeta(dev.id) : null, self = meta && meta.devices[me];
