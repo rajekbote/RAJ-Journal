@@ -174,7 +174,7 @@ export function makeHandler(store, now = () => Date.now()) {
         if (!ea && !dev) return fail("logged out", 401);
         const id = ea ? await idOf(code) : dev.id, metaKey = `${id}/meta`, meta = await getMeta(id);
         if (!meta) return fail(ea ? "wrong code" : "logged out", 401);
-        if (ea !== ["sync", "news", "pair", "mine", "logout"].includes(b.type)) return fail("not allowed", 403);
+        if (ea !== ["sync", "news", "pair", "mine", "logout", "status"].includes(b.type)) return fail("not allowed", 403);
         if (!ea) {
           const d = meta.devices[me];
           if (!d) return fail("logged out", 401);
@@ -212,6 +212,12 @@ export function makeHandler(store, now = () => Date.now()) {
             m.accounts[login] = { login, account: txt(a.label, 30), server: txt(a.server, 40), currency: txt(a.currency, 6), balance: num(a.balance), equity: num(a.equity), floating: num(a.floating), lastSync: new Date(now()).toISOString() };
           });
           return reply({ ok: true, linked: owners(meta) > 0 });
+        }
+        if (b.type === "status") { // for the MT5 panel: how many phones, viewers and waiting requests, and this account's name
+          const ds = Object.values(meta.devices), l = dig(b.id), st = meta.acc[l] || "";
+          let name = "";
+          if (st === "ok") { const j = await get(`${id}/journal`); name = txt(j?.prefs?.am?.[l]?.n || meta.accounts[l]?.account || "", 30); }
+          return reply({ ok: true, phones: String(ds.filter((d) => d.ok && d.role === "own").length), viewers: String(ds.filter((d) => d.ok && d.role !== "own").length), waiting: String(ds.filter((d) => !d.ok).length + Object.values(meta.acc).filter((x) => x === "wait").length), st, name, linked: owners(meta) > 0 });
         }
         if (b.type === "mine") return reply({ ok: true, state: meta.acc[dig(b.id)] || "none", linked: owners(meta) > 0 });
         if (b.type === "logout") { // button on the MT5 panel
