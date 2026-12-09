@@ -488,7 +488,7 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
 <div id="splash"><div class="logo" role="img" aria-label="RJ Trade Journal"></div></div>
 <div id="wel"><div class="in"><div class="logo" role="img" aria-label="RJ Trade Journal"></div><h2><span class="rjc"><i>R</i><i>J</i></span> Trade Journal</h2><p>Type the 6 numbers shown on your MT5 chart.<br>Only you can see your trades.</p>
 <input class="codein" id="wCode" inputmode="numeric" autocomplete="one-time-code" placeholder="000 000" maxlength="20" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="6 numbers from your MT5 chart"><div class="msg" id="wMsg"></div>
-<button class="btn" id="wGo">Connect</button><button class="lnk" id="wSh" style="padding-bottom:0">I have a share code</button><button class="lnk" id="wDemo">Just look around (demo)</button>
+<button class="btn" id="wGo">Connect</button><button class="lnk" id="wDemo">Just look around (demo)</button>
 <ol><li>Put the <b>RJ Trade Journal</b> EA on any MT5 chart. In its Inputs, paste the link below.</li><li>In MT5: Tools → Options → Expert Advisors. Tick <b>Allow WebRequest</b> and add <b id="wSite"></b> <button class="btn2" id="wCopy" style="padding:4px 10px;font-size:12px">Copy</button></li><li>Type the 6 numbers from the panel. You only do it once.</li></ol></div></div>
 <div id="ptr">↓ Pull to sync</div>
 <div class="wrap">
@@ -685,8 +685,8 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
         <div class="field" style="margin-top:12px"><div class="lbl">Currencies (blank = all synced)</div><input id="nCur" placeholder="USD" autocapitalize="characters"></div>
       </div>
     </div>
-    <div class="sgh">Privacy &amp; sharing</div>
-    <div class="card"><div class="sec"><span class="ic">🔒</span><div class="h2">Who can see my trades</div></div><div id="shBox" style="margin-top:8px"></div></div>
+    <div class="sgh">Phones</div>
+    <div class="card"><div class="sec"><span class="ic">📱</span><div class="h2">Connected phones</div></div><div id="shBox" style="margin-top:8px"></div></div>
     <div class="sgh">Data</div>
     <div class="card">
       <div class="sec"><span class="ic">💾</span><div class="h2">Data</div></div>
@@ -697,7 +697,7 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
       </div>
       <p class="mut" style="font-size:12px;margin-top:10px;line-height:1.5">Notes, goals and settings are backed up automatically.</p>
     </div>
-    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 38</p>
+    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 39</p>
   </section>
 </div>
 
@@ -848,7 +848,9 @@ function newsItem(n){
 var ACOL=['#3b82f6','#f59e0b','#a855f7','#14b8a6','#ef4444','#84cc16','#ec4899','#64748b'];
 function isOld(l){return S.acc.some(function(x){return x.id===String(l)&&x.st==='old'})}
 function isCent(l){var m=S.am[String(l)];return !!(m&&m.c)}
-function accName(l,def){var m=S.am[String(l)];return m&&m.n?m.n:(def||'Account')}
+function accInfo(l){return S.acc.filter(function(x){return x.id===String(l)})[0]||{}}
+function accNick(l){var m=S.am[String(l)];return m&&m.n?m.n:(accInfo(l).nick||'')}
+function accName(l,def){var i=accInfo(l);return accNick(l)||i.num||def||i.name||'Account'}
 function accColor(l){var ids=S.accounts.map(function(x){return String(x.login)}).sort(),i=ids.indexOf(String(l));return ACOL[(i<0?0:i)%ACOL.length]}
 function accDot(t){return S.accounts.length>1&&!S.cfg.login?'<i class="adot" style="background:'+accColor(t.login)+'" title="'+esc(accName(t.login))+'"></i>':''}
 function sc(x){var k=isCent(x.login)?100:1,o={};for(var p in x)o[p]=x[p];['balance','equity','floating'].forEach(function(f){o[f]=(+x[f]||0)/k});o.account=accName(x.login,x.account);return o}
@@ -1718,7 +1720,7 @@ function renderSettings(){
 /* ---------- codes and sharing ---------- */
 var SITE=location.origin,pend=null;
 function PININ(id){return '<input class="codein" id="'+id+'" inputmode="numeric" autocomplete="one-time-code" placeholder="000 000" maxlength="20" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="6 numbers from your MT5 chart" style="margin-top:10px">'}
-function shareIn(on){var w=$('wCode');w.setAttribute('inputmode',on?'text':'numeric');w.placeholder=on?'SH-XXXX-XXXX-XXXX':'000 000';$('wSh').textContent=on?'Use 6 numbers instead':'I have a share code'}
+function shareIn(on){if(!$('wSh'))return;var w=$('wCode');w.setAttribute('inputmode',on?'text':'numeric');w.placeholder=on?'SH-XXXX-XXXX-XXXX':'000 000';$('wSh').textContent=on?'Use 6 numbers instead':'I have a share code'}
 function welcome(code){$('wel').classList.add('on');$('wMsg').textContent='';$('wCode').value=code||'';shareIn(!!code);$('wDemo').style.display=S.cfg.prev?'none':''}
 // before this phone is logged out, keep its notes, goals and account names so they can be restored after connecting again
 function keepMine(){try{var n=Object.keys(S.notes).length,g=S.prefsU>0;if(!n&&!g&&!Object.keys(S.am).length)return;
@@ -1741,9 +1743,7 @@ function connect(code,msg){
     return api('','',{type:'redeem',pin:pin,name:devName()}).then(function(j){pend={pin:pin,code:j.code};raw('rjtj_wait',j.code);return connect(j.code,msg)}).catch(function(e){msg(e.message||'Could not connect',1);return false})}
   if(!c){msg(/[a-z]/i.test(pin)?'That code is not right. Check it and try again.':'Type all 6 numbers from your MT5 chart.',1);return Promise.resolve(false)}
   if(c.slice(0,2)==='RJ'){msg('Use the 6 numbers on your MT5 chart.',1);return Promise.resolve(false)}
-  if(c.slice(0,2)==='SH'){
-    var nm=(prompt('Your name, so the owner knows who is asking:')||'').trim();if(!nm){msg('Type your name to ask.',1);return Promise.resolve(false)}
-    msg('Asking…');return api('','',{type:'ask',share:c,name:nm}).then(function(j){raw('rjtj_wait',j.code);return connect(j.code,msg)}).catch(function(e){msg(e.message||'Could not connect',1);return false})}
+  if(c.slice(0,2)==='SH'){msg('Sharing codes are no longer used. Type the 6 numbers from the MT5 panel.',1);return Promise.resolve(false)}
   msg('Checking…');
   return waitOk(c,msg).then(function(j){
     var mine=(j.accounts||[]).map(function(x){return String(x.login)}),prev=!VIEW&&!cloud()&&S.cfg.prev;
@@ -1796,7 +1796,7 @@ function ownerAct(body){return api(S.cfg.code,'',body).then(function(){
 function whoBox(){
   var line=function(n,sub,btns){return '<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line);gap:8px"><div style="min-width:0"><b style="font-size:14px;overflow-wrap:anywhere">'+esc(n)+'</b><div class="small">'+sub+'</div></div><div class="sp"></div>'+btns+'</div>'},
    bt=function(a,id,t,red){return '<button class="btn2" data-a="'+a+'" data-c="'+esc(id)+'"'+(red?' style="color:var(--loss);flex:none"':' style="flex:none"')+'>'+t+'</button>'};
-  return '<div class="lbl" style="margin:16px 0 2px">Phones and people</div>'+S.devices.map(function(d){return line(d.name+(d.me?' (this phone)':''),(d.ok?(d.role==='own'?'Full access':'Can only look'):'<b class="warn">Waiting for you</b>')+' · '+new Date(d.t).toLocaleDateString(undefined,{day:'numeric',month:'short'}),(d.ok?'':bt('dok',d.id,'Allow'))+(d.me?'':bt('dno',d.id,'Remove',1)))}).join('')+
+  return '<div class="lbl" style="margin:16px 0 2px">This phone and others</div>'+S.devices.map(function(d){return line(d.name+(d.me?' (this phone)':''),(d.ok?(d.role==='own'?'Full access':'Can only look'):'<b class="warn">Waiting for you</b>')+' · '+new Date(d.t).toLocaleDateString(undefined,{day:'numeric',month:'short'}),(d.ok?'':bt('dok',d.id,'Allow'))+(d.me?'':bt('dno',d.id,'Remove',1)))}).join('')+
    ''}
 // Settings → My accounts: one line per MT5 account with its status
 function accBox(){
@@ -1805,7 +1805,7 @@ function accBox(){
     var t=Date.parse(x.last),m=isNaN(t)?null:Math.max(0,Math.round((now-t)/60000));if(m==null)return '<span class="mut">No data yet</span>';
     var a=m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago';return m<15?'<b class="pos">● Connected</b> · '+a:'<b class="warn">● Last sync '+a+'</b>'};
   var h=ok.length>1?'<div class="lbl" style="margin-top:2px">Show</div><div class="ach"><button data-a="show" data-c="" class="'+(S.cfg.login?'':'on')+'">All accounts</button>'+ok.map(function(x){return '<button data-a="show" data-c="'+esc(x.id)+'" class="'+(String(S.cfg.login)===x.id?'on':'')+'"><i class="adot" style="background:'+accColor(x.id)+'"></i>'+esc(accName(x.id,x.name))+(x.st==='old'?' (old)':'')+'</button>'}).join('')+'</div>':'';
-  h+='<div class="alist2">'+(L.length?L.map(function(x){var cent=isCent(x.id);return '<div class="arow"><i class="adot" style="background:'+(x.st==='ok'?accColor(x.id):'var(--line2)')+';width:11px;height:11px"></i><div style="min-width:0;flex:1"><button data-a="ren" data-c="'+esc(x.id)+'" style="font-weight:700;font-size:15px;text-align:left;overflow-wrap:anywhere">'+esc(accName(x.id,x.name))+' <span class="mut" style="font-size:12px">✎</span></button><div class="small">'+esc(x.server)+(x.server?' · ':'')+st(x)+'</div></div>'+
+  h+='<div class="alist2">'+(L.length?L.map(function(x){var cent=isCent(x.id);return '<div class="arow"><i class="adot" style="background:'+(x.st==='ok'?accColor(x.id):'var(--line2)')+';width:11px;height:11px"></i><div style="min-width:0;flex:1"><div style="font-weight:700;font-size:15px;overflow-wrap:anywhere" class="num">'+esc(x.num||x.name)+'</div><button data-a="ren" data-c="'+esc(x.id)+'" style="font-size:13px;font-weight:600;text-align:left;overflow-wrap:anywhere;color:var(--text)">'+(accNick(x.id)?esc(accNick(x.id)):'<span class="mut">Add a name</span>')+' <span class="mut" style="font-size:12px">✎</span></button><div class="small">'+esc(x.server)+(x.server?' · ':'')+st(x)+'</div></div>'+
     (rmOpen===x.id?'</div><div class="row" style="gap:8px;padding:0 0 12px;flex-wrap:wrap;border-bottom:1px solid var(--line)"><span class="small" style="width:100%">Stop this account? Its past trades can stay in the app.</span><button class="btn" data-a="rmkeep" data-c="'+esc(x.id)+'" style="flex:1;padding:10px">Keep history</button><button class="btn2" data-a="rmdel" data-c="'+esc(x.id)+'" style="flex:1;color:var(--loss)">Delete trades</button><button class="btn2" data-a="rmno" style="flex:none">Cancel</button>':
     x.st==='old'?'<button class="btn2" data-a="rmdel" data-c="'+esc(x.id)+'" style="flex:none;padding:7px 10px;font-size:12.5px;color:var(--loss)">Delete</button>':
     x.st==='ok'?'<button class="btn2" data-a="cent" data-c="'+esc(x.id)+'" style="flex:none;padding:7px 10px;font-size:12.5px'+(cent?';color:var(--gold);border-color:var(--gold)':'')+'">'+(cent?'Cent ✓':'Cent')+'</button><button class="btn2" data-a="rm" data-c="'+esc(x.id)+'" style="flex:none;padding:7px 10px;font-size:12.5px;color:var(--loss)">Remove</button>':'<button class="btn2" data-a="aok" data-c="'+esc(x.id)+'" style="flex:none;padding:7px 10px;font-size:12.5px">Add</button>')+'</div>'}).join(''):'<p class="small">No account yet. Put the EA on a chart.</p>')+'</div>';
@@ -1834,12 +1834,7 @@ function renderCode(){
   $('cBox').innerHTML=h;
   $('dDel').style.display=cloud()&&!VIEW?'':'none';
   var v=views(),x='';
-  if(cloud()&&!VIEW){x=S.share?'<p class="small">Sharing is <b class="pos">on</b>. Anyone who uses this code has to wait until you tap Allow.</p><div class="codebox"><span class="num">'+esc(S.share)+'</span><button class="btn2" data-a="send">Send</button></div><button class="btn2" data-a="unshare" style="color:var(--loss)">Stop sharing</button>'
-    :'<p class="small">🔒 <b>Only you.</b> Nobody can see your trades unless you allow them.</p><button class="btn2" data-a="share" style="margin-top:10px">Create a share code</button>'}
-  if(cloud()&&!VIEW)x+=whoBox();
-  else if(!VIEW)x='<p class="small">🔒 <b>Only you.</b> Nobody else who uses this app can see your trades.</p>';
-  if(v.length)x+='<div class="lbl" style="margin:16px 0 4px">Shared with me</div>'+v.map(function(q){return '<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><b style="font-size:14px">'+esc(q.n)+'</b><div class="sp"></div>'+(VIEW===q.c?'<span class="mut small">open now</span>':'<button class="btn2" data-a="view" data-c="'+q.c+'">Open</button>')+'<button class="btn2" data-a="drop" data-c="'+q.c+'">Remove</button></div>'}).join('');
-  if(!VIEW)x+='<div class="lbl" style="margin:16px 0 6px">See a friend\'s journal</div><div class="row"><input id="vIn" placeholder="SH-XXXX-XXXX-XXXX" autocapitalize="characters" autocorrect="off" autocomplete="off"><button class="btn2" data-a="add" style="flex:none">Open</button></div><div class="cmsg" id="vMsg"></div>';
+  if(cloud()&&!VIEW)x='<p class="small">🔒 <b>Only you.</b> Only phones you connect with a code from your MT5 panel can see your trades.</p>'+whoBox();
   $('shBox').innerHTML=x;
 }
 function codeAct(e){var b=e.target.closest('button[data-a]');if(!b)return;var a=b.getAttribute('data-a'),c=b.getAttribute('data-c'),again=function(){cKey='';renderSettings()};
@@ -1852,7 +1847,7 @@ function codeAct(e){var b=e.target.closest('button[data-a]');if(!b)return;var a=
   else if(a==='rmkeep'){rmOpen='';ownerAct({type:'account',id:c,allow:false,keep:true}).then(function(){toast('Stopped. History kept: choose it under Show.')},function(){})}
   else if(a==='rmdel'){if(confirm('Delete all trades of this account from the app? This cannot be undone.')){rmOpen='';if(String(S.cfg.login)===c){S.cfg.login='';save('cfg',S.cfg)}ownerAct({type:'account',id:c,allow:false}).catch(function(){})}}
   else if(a==='show'){S.cfg.login=c||'';save('cfg',S.cfg);invalidate();again();renderAll()}
-  else if(a==='ren'){var cur=accName(c,(S.acc.filter(function(x){return x.id===c})[0]||{}).name),nm=prompt('Name for this account:',cur);if(nm!=null){nm=nm.trim().slice(0,30);var m=S.am[c]||{};if(nm)m.n=nm;else delete m.n;S.am[c]=m;save('am',S.am);markPrefs();pushJournal();invalidate();again();renderAll()}}
+  else if(a==='ren'){var cur=accNick(c),nm=prompt('Name for this account (empty = name from MT5):',cur);if(nm!=null){nm=nm.trim().slice(0,30);var m=S.am[c]||{};if(nm)m.n=nm;else delete m.n;S.am[c]=m;save('am',S.am);markPrefs();pushJournal();invalidate();again();renderAll()}}
   else if(a==='cent'){var m2=S.am[c]||{};m2.c=!m2.c;S.am[c]=m2;save('am',S.am);markPrefs();pushJournal();invalidate();again();renderAll();toast(m2.c?'Cent account: shown in dollars':'Shown as dollars')}
   else if(a==='addacc'){$('addBox').style.display='block';$('addBtn').style.display='none';$('aIn').focus()}
   else if(a==='addgo')addAcc($('aIn').value);
@@ -1878,7 +1873,6 @@ function autoJoin(el,msg){if(/^\d{3}\s?\d{3}$/.test(el.value.trim())){el.blur();
 $('wGo').onclick=function(){joinNow($('wCode').value,msgTo($('wMsg')))};
 $('wCode').oninput=function(){autoJoin(this,msgTo($('wMsg')))};
 $('cBox').addEventListener('input',function(e){if(e.target.id==='cIn')autoJoin(e.target,msgTo($('cMsg')))});
-$('wSh').onclick=function(){$('wCode').value='';shareIn($('wCode').getAttribute('inputmode')==='numeric');$('wCode').focus()};
 $('wSite').textContent=SITE;
 $('wCopy').onclick=function(){copy(SITE)};
 $('wCode').onkeydown=function(e){if(e.key==='Enter')$('wGo').click()};
