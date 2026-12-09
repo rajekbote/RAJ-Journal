@@ -697,7 +697,7 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
       </div>
       <p class="mut" style="font-size:12px;margin-top:10px;line-height:1.5">Notes, goals and settings are backed up automatically.</p>
     </div>
-    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 39</p>
+    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 40</p>
   </section>
 </div>
 
@@ -1796,7 +1796,8 @@ function ownerAct(body){return api(S.cfg.code,'',body).then(function(){
 function whoBox(){
   var line=function(n,sub,btns){return '<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line);gap:8px"><div style="min-width:0"><b style="font-size:14px;overflow-wrap:anywhere">'+esc(n)+'</b><div class="small">'+sub+'</div></div><div class="sp"></div>'+btns+'</div>'},
    bt=function(a,id,t,red){return '<button class="btn2" data-a="'+a+'" data-c="'+esc(id)+'"'+(red?' style="color:var(--loss);flex:none"':' style="flex:none"')+'>'+t+'</button>'};
-  return '<div class="lbl" style="margin:16px 0 2px">This phone and others</div>'+S.devices.map(function(d){return line(d.name+(d.me?' (this phone)':''),(d.ok?(d.role==='own'?'Full access':'Can only look'):'<b class="warn">Waiting for you</b>')+' · '+new Date(d.t).toLocaleDateString(undefined,{day:'numeric',month:'short'}),(d.ok?'':bt('dok',d.id,'Allow'))+(d.me?'':bt('dno',d.id,'Remove',1)))}).join('')+
+  return '<div class="lbl" style="margin:16px 0 2px">Tap Disconnect to log a phone out</div>'+S.devices.filter(function(d){return d.ok}).sort(function(a,b){return b.t-a.t}).map(function(d){var dt=function(ms){return new Date(ms).toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+     return line(d.name+(d.me?' (this phone)':'')+([d.os,d.br].filter(Boolean).length?' · '+[d.os,d.br].filter(Boolean).join(' · '):''),'Connected '+dt(d.t)+'<br>Last seen '+(d.me?'now':ago(d.seen||d.t))+(d.place?' · '+esc(d.place):''),d.me?'':bt('dno',d.id,'Disconnect',1))}).join('')+
    ''}
 // Settings → My accounts: one line per MT5 account with its status
 function accBox(){
@@ -1841,7 +1842,7 @@ function codeAct(e){var b=e.target.closest('button[data-a]');if(!b)return;var a=
   if(a==='home')openView('');else if(a==='site')copy(SITE);
   else if(a==='join')joinNow($('cIn').value,msgTo($('cMsg')));else if(a==='add'){var vc=tidyCode($('vIn').value);if(vc.slice(0,2)!=='SH')msgTo($('vMsg'))('A share code starts with SH.',1);else connect(vc,msgTo($('vMsg')))}
   else if(a==='view')openView(c);else if(a==='drop'){api(c,'',{type:'leave'}).catch(function(){});dropView(c)}
-  else if(a==='dok'||a==='dno'){if(a==='dok'||confirm('Remove this? It can no longer open your journal.'))ownerAct({type:'device',id:c,allow:a==='dok'}).catch(function(){})}
+  else if(a==='dok'||a==='dno'){if(a==='dok'||confirm('Disconnect this phone? It is logged out of the app.'))ownerAct({type:'device',id:c,allow:a==='dok'}).catch(function(){})}
   else if(a==='aok'||a==='ano'){if(a==='aok'||confirm('Remove this MT5 account? Its trades are deleted from your journal.'))ownerAct({type:'account',id:c,allow:a==='aok'}).catch(function(){})}
   else if(a==='rm'){rmOpen=c;again()}else if(a==='rmno'){rmOpen='';again()}
   else if(a==='rmkeep'){rmOpen='';ownerAct({type:'account',id:c,allow:false,keep:true}).then(function(){toast('Stopped. History kept: choose it under Show.')},function(){})}

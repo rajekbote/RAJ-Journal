@@ -47,6 +47,15 @@ function upgrade(m) {
 const owners = (m) => Object.values(m.devices).filter((d) => d.role === "own" && d.ok).length;
 const pub = (h) => h.slice(0, 12);
 
+// where and on what a phone connected from, for the device list (shown only to the owner)
+function about(req) {
+  let place = "";
+  try { const g = JSON.parse(Buffer.from(req.headers.get("x-nf-geo") || "", "base64").toString()); place = [g.city, g.country?.code].filter(Boolean).join(", "); } catch {}
+  const ua = req.headers.get("user-agent") || "";
+  const os = /iPhone|iPad/.test(ua) ? "iOS " + ((ua.match(/OS (\d+[_\d]*)/) || [])[1] || "").replace(/_/g, ".") : /Android ([\d.]+)/.test(ua) ? "Android " + ua.match(/Android ([\d.]+)/)[1] : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "Mac" : "";
+  const br = /Edg\//.test(ua) ? "Edge" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /FxiOS|Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "";
+  return { place: txt(place, 40), os: txt(os.trim(), 20), br };
+}
 const reply = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const fail = (error, status) => reply({ ok: false, error }, status);
 
@@ -95,7 +104,7 @@ export function makeHandler(store, now = () => Date.now()) {
   }
   const getMeta = async (id) => { const m = await get(`${id}/meta`); return m ? upgrade(m) : null; };
   // make a key for a phone. Returns [key, true if it must wait for the owner]
-  async function addDevice(id, role, name, check) {
+  async function addDevice(id, role, name, check, info = {}) {
     const key = makeCode(role === "own" ? "PH" : "VW"), h = hash(key);
     let wait = true, done = false, gone = [];
     const m = await edit(`${id}/meta`, () => null, (x) => {
@@ -105,7 +114,7 @@ export function makeHandler(store, now = () => Date.now()) {
       const pend = Object.entries(x.devices).filter(([, d]) => !d.ok).sort((a, b) => a[1].t - b[1].t);
       while (pend.length >= 5) { const [k] = pend.shift(); delete x.devices[k]; gone.push(k); }
       if (Object.keys(x.devices).length >= 20) return false;
-      x.devices[h] = { name: txt(name, 30) || "Phone", role, ok: !wait, t: now() };
+      x.devices[h] = { name: txt(name, 30) || "Phone", role, ok: !wait, t: now(), seen: now(), ...info };
       x.pair = role === "own" ? null : x.pair; done = true;
     });
     if (!m || !done) return null;
@@ -160,7 +169,7 @@ export function makeHandler(store, now = () => Date.now()) {
           if (!(await tryLimit(req))) return fail("too many tries", 429);
           const pc = await usePin(pin);
           if (!pc) return fail("wrong number", 404);
-          const d = await addDevice(await idOf(pc), "own", b.name);
+          const d = await addDevice(await idOf(pc), "own", b.name, null, about(req));
           return d ? reply({ ok: true, code: d[0], wait: d[1] }) : fail("wrong number", 404);
         }
         if (b.type === "ask") return fail("sharing is off", 401);   // sharing was removed
@@ -176,7 +185,7 @@ export function makeHandler(store, now = () => Date.now()) {
         if (!ea && !dev) return fail("logged out", 401);
         const id = ea ? await idOf(code) : dev.id, metaKey = `${id}/meta`, meta = await getMeta(id);
         if (!meta) return fail(ea ? "wrong code" : "logged out", 401);
-        if (ea !== ["sync", "news", "pair", "mine", "logout", "status"].includes(b.type)) return fail("not allowed", 403);
+        if (ea !== ["sync", "news", "pair", "mine", "logout", "status", "devices", "kick"].includes(b.type)) return fail("not allowed", 403);
         if (!ea) {
           const d = meta.devices[me];
           if (!d) return fail("logged out", 401);
@@ -214,6 +223,17 @@ export function makeHandler(store, now = () => Date.now()) {
             m.accounts[login] = { login, account: txt(a.label, 30), server: txt(a.server, 40), num: dig(a.num), nick: txt(a.nick, 40), currency: txt(a.currency, 6), balance: num(a.balance), equity: num(a.equity), floating: num(a.floating), lastSync: new Date(now()).toISOString() };
           });
           return reply({ ok: true, linked: owners(meta) > 0 });
+        }
+        if (b.type === "devices") { // MT5 panel: connected phones as  id|name|connected|last seen|place|os ; ...
+          const clean = (v) => String(v ?? "").replace(/[|;"\\]/g, " ");
+          const list = Object.entries(meta.devices).filter(([, d]) => d.ok).sort((a, b) => b[1].t - a[1].t)
+            .map(([h, d]) => [pub(h), d.name, Math.round(d.t / 1000), Math.round((d.seen || d.t) / 1000), d.place || "", [d.os, d.br].filter(Boolean).join(" · ")].map(clean).join("|")).join(";");
+          return reply({ ok: true, list, n: String(owners(meta)) });
+        }
+        if (b.type === "kick") { // MT5 panel: disconnect one phone
+          if (meta.acc[dig(b.id)] !== "ok") return fail("not allowed", 403);
+          await dropDevices((h) => pub(h) === String(b.dev || ""));
+          return reply({ ok: true });
         }
         if (b.type === "status") { // for the MT5 panel: how many phones, viewers and waiting requests, and this account's name
           const ds = Object.values(meta.devices), l = dig(b.id), st = meta.acc[l] || "";
@@ -376,6 +396,7 @@ export function makeHandler(store, now = () => Date.now()) {
       const meta = dev ? await getMeta(dev.id) : null, self = meta && meta.devices[me];
       if (!self) return fail("logged out", 401);
       if (!self.ok) return fail("waiting", 403);
+      if (now() - (self.seen || 0) > 600000) { const inf = about(req); await edit(`${dev.id}/meta`, () => null, (m) => { const d = m.devices[me]; if (!d) return false; d.seen = now(); if (inf.place) d.place = inf.place; if (inf.os) d.os = inf.os; if (inf.br) d.br = inf.br; }); }
       const id = dev.id, viewer = self.role !== "own", hidden = (l) => !!meta.acc[l] && meta.acc[l] !== "ok" && meta.acc[l] !== "old";
       const q = new URL(req.url).searchParams, since = num(q.get("since")), ssince = num(q.get("ssince")), serverMs = now();
       const months = Object.keys(meta.months).filter((m) => (ssince ? meta.months[m] >= ssince : !since || m >= ym(since)));
@@ -386,7 +407,7 @@ export function makeHandler(store, now = () => Date.now()) {
       if (q.get("news")) { const ns = num(q.get("nsince")), map = (await get(`${id}/news`)) || {}; out.news = Object.values(map).filter((n) => n.s >= ns).map(({ s, ...n }) => n); out.newsTime = serverMs - 180000; }
       if (!viewer) {
         out.share = meta.share;
-        out.devices = Object.entries(meta.devices).map(([h, d]) => ({ id: pub(h), name: d.name, role: d.role, ok: d.ok, t: d.t, me: h === me }));
+        out.devices = Object.entries(meta.devices).map(([h, d]) => ({ id: pub(h), name: d.name, role: d.role, ok: d.ok, t: d.t, seen: d.seen || d.t, place: d.place || "", os: d.os || "", br: d.br || "", me: h === me }));
         out.acc = Object.keys(meta.acc).map((l) => ({ id: l, st: meta.acc[l], name: meta.accounts[l]?.account || "Account", server: meta.accounts[l]?.server || "", last: meta.accounts[l]?.lastSync || "", num: meta.accounts[l]?.num || "", nick: meta.accounts[l]?.nick || "" }));
         if (q.get("journal")) { const js = num(q.get("jsince")), j = (await get(`${id}/journal`)) || { notes: {}, prefs: null }; out.journal = Object.values(j.notes).filter((n) => n.s >= js).map(({ s, ...n }) => n); out.journalTime = serverMs - 180000; out.prefs = j.prefs || undefined; }
       }
