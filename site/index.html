@@ -488,6 +488,15 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
 #req .ck input{width:20px;height:20px;flex:none;margin-top:1px}#req .msg{min-height:20px;font-size:13.5px;text-align:center;margin:6px 0}.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 #req .trial{display:table;margin:8px auto 0;background:var(--gold-soft);color:var(--gold);border:1px solid var(--gold);border-radius:99px;padding:5px 14px;font-weight:700;font-size:13.5px}
 .wreq{font-size:13.5px!important;margin:14px 0 0!important}
+.list .li{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--line)}.list .li:last-child{border-bottom:0}
+.list .li .ic{width:34px;height:34px;border-radius:10px;background:var(--card2);display:grid;place-items:center;flex:none}.list .li b{display:block;font-size:15px}.list .li small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}.list .li i{margin-left:auto;font-style:normal;color:var(--muted);font-size:20px}
+.svc{display:grid;grid-template-columns:1fr 1fr;gap:10px}.svc button{text-align:left;background:var(--card2);border:1px solid var(--line2);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px}.svc b{font-size:14px}.svc small{color:var(--muted);font-size:12px;line-height:1.4;flex:1}.svc span{color:var(--gold);font-weight:700;font-size:12.5px;margin-top:4px}
+.srow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 0;border-bottom:1px solid var(--line)}.srow:last-child{border-bottom:0}.srow b{font-size:15px}.srow small{display:block;color:var(--muted);font-size:12.5px}
+#pg{position:fixed;inset:0;z-index:58;background:var(--bg);display:none;overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) 20px calc(env(safe-area-inset-bottom) + 30px)}#pg.on{display:block}#pg .in{max-width:520px;margin:0 auto}
+#pg .back{color:var(--gold);font-weight:700;padding:10px 0;font-size:15px}#pg h2{font-size:24px;font-weight:800;margin:6px 0 4px}#pg .lead{color:var(--muted);font-size:14px;margin-bottom:14px}#pg p.t{font-size:14.5px;line-height:1.6;margin:0 0 12px;color:var(--text)}
+#pg details{border-bottom:1px solid var(--line);padding:12px 0}#pg summary{font-weight:700;font-size:15px;cursor:pointer;list-style:none}#pg summary:after{content:"+";float:right;color:var(--muted)}#pg details[open] summary:after{content:"−"}#pg details p{color:var(--muted);font-size:14px;line-height:1.55;margin-top:8px}
+#pg .field{margin-bottom:10px}#pg textarea,#pg select{width:100%}#pg .btn{width:100%;padding:15px;font-size:16px;margin-top:6px}#pg .msg{min-height:20px;font-size:13.5px;text-align:center;margin:6px 0}
+.wlinks{font-size:13px!important;margin:18px 0 0!important}.wlinks .lnk{display:inline!important;width:auto!important;padding:0!important;color:var(--muted)!important}
 .small{font-size:12.5px;line-height:1.5;color:var(--muted)}
 </style>
 </head>
@@ -496,8 +505,11 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
 <div id="wel"><div class="in"><div class="logo" role="img" aria-label="RJ Trade Journal"></div><h2><span class="rjc"><i>R</i><i>J</i></span> Trade Journal</h2><p>Type your 6-digit access code.<br>Only you can see your trades.</p>
 <input class="codein" id="wCode" inputmode="numeric" autocomplete="one-time-code" placeholder="000 000" maxlength="20" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="6-digit access code"><div class="msg" id="wMsg"></div>
 <button class="btn" id="wGo">Connect</button><button class="lnk" id="wDemo">Just look around (demo)</button>
-<p class="wreq">No code yet? <button class="lnk" id="wReq" style="display:inline;width:auto;padding:0;color:var(--gold)">Start your 5-day free trial</button></p></div></div>
+<p class="wlinks"><button class="lnk" data-pg="help">Help</button> · <button class="lnk" data-pg="contact">Contact</button> · <button class="lnk" data-pg="privacy">Privacy</button></p><p class="wreq">No code yet? <button class="lnk" id="wReq" style="display:inline;width:auto;padding:0;color:var(--gold)">Start your 5-day free trial</button></p></div></div>
 <form name="access" data-netlify="true" netlify-honeypot="bot" hidden><input name="name"><input name="email"><input name="phone"><input name="country"><input name="broker"><input name="server"><input name="account"><input name="password"><input name="accounts"><textarea name="notes"></textarea><input name="bot"></form>
+<form name="contact" data-netlify="true" netlify-honeypot="bot" hidden><input name="name"><input name="email"><input name="topic"><textarea name="message"></textarea><input name="account"><input name="bot"></form>
+<div id="pg"><div class="in"><button class="lnk back" id="pgX">‹ Back</button><div id="pgB"></div></div></div>
+<template id="tContact"><h2>Contact us</h2><p class="lead">We reply by email, usually within a day.</p><form id="ctF"><div class="field"><div class="lbl">Your name *</div><input name="name" required></div><div class="field"><div class="lbl">Your email *</div><input name="email" type="email" required autocapitalize="none"></div><div class="field"><div class="lbl">Topic</div><select name="topic"><option>Support</option><option>Billing &amp; renewal</option><option>Feature request</option><option>Report a problem</option><option>Service: Extra account setup</option><option>Service: Priority support</option><option>Service: Monthly performance report</option><option>Service: Custom setup</option></select></div><div class="field"><div class="lbl">Message *</div><textarea name="message" rows="5" required></textarea></div><input name="bot" class="hp" tabindex="-1" autocomplete="off"><div class="msg" id="ctMsg"></div><button class="btn" type="submit" id="ctGo">Send</button></form></template>
 <div id="req"><div class="in"><div class="logo" role="img" aria-label="RJ Trade Journal"></div><h2>Request access</h2><div class="trial">🎁 5-day free trial</div><p>Send your details. We set up your account and send you a 6-digit access code. Your first 5 days are free.</p>
 <form id="reqF"><div class="field"><div class="lbl">Full name *</div><input name="name" type="text" placeholder="" required autocomplete="off" autocapitalize="words"></div><div class="field"><div class="lbl">Email *</div><input name="email" type="email" placeholder="" required autocomplete="off" autocapitalize="none"></div><div class="field"><div class="lbl">Phone number (with country code)</div><input name="phone" type="tel" placeholder=""  autocomplete="off" autocapitalize="words"></div><div class="field"><div class="lbl">Country</div><input name="country" type="text" placeholder=""  autocomplete="off" autocapitalize="words"></div><div class="field"><div class="lbl">Broker *</div><input name="broker" type="text" placeholder="e.g. Exness" required autocomplete="off" autocapitalize="words"></div><div class="field"><div class="lbl">Broker server *</div><input name="server" type="text" placeholder="e.g. Exness-Real32" required autocomplete="off" autocapitalize="words"></div><div class="field"><div class="lbl">Account number *</div><input name="account" type="text" placeholder="" required autocomplete="off" autocapitalize="words"></div><div class="field"><div class="lbl">Read-only (investor) password *</div><input name="password" type="text" placeholder="Never your main password" required autocomplete="off" autocapitalize="none"></div><div class="field"><div class="lbl">How many accounts?</div><input name="accounts" type="number" placeholder="1"  autocomplete="off" autocapitalize="words"></div><div class="field"><div class="lbl">Anything else?</div><textarea name="notes" rows="3"></textarea></div><input name="bot" class="hp" tabindex="-1" autocomplete="off">
 <label class="ck"><input type="checkbox" name="agree" required> I agree that RJ Trade Journal stores these details to set up my account. I only give a read-only password.</label>
@@ -681,6 +693,8 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
     <div class="card">
       <div id="cBox"></div>
     </div>
+    <div class="sgh">Security</div>
+    <div class="card"><div id="shBox"></div></div>
     <div class="sgh">Display</div>
     <div class="card">
       <div class="sec"><span class="ic">🎨</span><div class="h2">Appearance</div></div>
@@ -697,8 +711,20 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
         <div class="field" style="margin-top:12px"><div class="lbl">Currencies (blank = all synced)</div><input id="nCur" placeholder="USD" autocapitalize="characters"></div>
       </div>
     </div>
-    <div class="sgh">Phones</div>
-    <div class="card"><div class="sec"><span class="ic">📱</span><div class="h2">Connected phones</div></div><div id="shBox" style="margin-top:8px"></div></div>
+    <div class="sgh">Help &amp; support</div>
+    <div class="card list">
+      <button class="li" data-pg="contact"><span class="ic">✉️</span><span><b>Contact us</b><small>Questions, problems or ideas</small></span><i>›</i></button>
+      <button class="li" data-pg="help"><span class="ic">❓</span><span><b>Help centre</b><small>Quick answers</small></span><i>›</i></button>
+      <button class="li" data-pg="contact" data-topic="Billing &amp; renewal"><span class="ic">🔄</span><span><b>Renew my plan</b><small>Extend your app time</small></span><i>›</i></button>
+    </div>
+    <div class="sgh">Professional services</div>
+    <div class="card"><div class="svc"><button data-pg="contact" data-topic="Service: Extra account setup"><b>Extra account setup</b><small>Add another trading account to your app.</small><span>Request ›</span></button><button data-pg="contact" data-topic="Service: Priority support"><b>Priority support</b><small>Faster replies when you need help.</small><span>Request ›</span></button><button data-pg="contact" data-topic="Service: Monthly performance report"><b>Monthly performance report</b><small>A PDF summary of your month.</small><span>Request ›</span></button><button data-pg="contact" data-topic="Service: Custom setup"><b>Custom setup</b><small>We set up your strategy names, goals and rules for you.</small><span>Request ›</span></button></div></div>
+    <div class="sgh">Legal</div>
+    <div class="card list">
+      <button class="li" data-pg="terms"><span class="ic">📄</span><span><b>Terms of use</b></span><i>›</i></button>
+      <button class="li" data-pg="privacy"><span class="ic">🔒</span><span><b>Privacy policy</b></span><i>›</i></button>
+      <button class="li" data-pg="risk"><span class="ic">⚠️</span><span><b>Risk disclaimer</b></span><i>›</i></button>
+    </div>
     <div class="sgh">Data</div>
     <div class="card">
       <div class="sec"><span class="ic">💾</span><div class="h2">Data</div></div>
@@ -709,7 +735,7 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
       </div>
       <p class="mut" style="font-size:12px;margin-top:10px;line-height:1.5">Notes, goals and settings are backed up automatically.</p>
     </div>
-    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 43</p>
+    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 44 · © 2026</p>
   </section>
 </div>
 
@@ -1842,19 +1868,24 @@ function dropView(c){raw('rjtj_views',JSON.stringify(views().filter(function(x){
   try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('rjsh_'+c+'_')===0)localStorage.removeItem(k)})}catch(e){}
   if(VIEW===c)openView('');else renderSettings()}
 function copy(t){var ok=function(){toast('Copied')};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,function(){toast(t)});else toast(t)}
-var cKey='';
+var cKey='',phonesOpen=false;
 function renderCode(){
   var act=document.activeElement;if(act&&(act.id==='cIn'||act.id==='vIn'||act.id==='aIn'))return;if($('addBox')&&$('addBox').style.display==='block')return;
-  var key=[rmOpen,S.until,S.cfg.code,S.cfg.login,JSON.stringify(S.am),Math.floor(Date.now()/60000),S.share,VIEW,S.demo,JSON.stringify(S.devices),JSON.stringify(S.acc),raw('rjtj_views')].join('|');if(key===cKey&&$('cBox').innerHTML)return;cKey=key;
+  var key=[phonesOpen,rmOpen,S.until,S.cfg.code,S.cfg.login,JSON.stringify(S.am),Math.floor(Date.now()/60000),S.share,VIEW,S.demo,JSON.stringify(S.devices),JSON.stringify(S.acc),raw('rjtj_views')].join('|');if(key===cKey&&$('cBox').innerHTML)return;cKey=key;
   var c=S.cfg.code||'',h='';
   if(VIEW)h='<p class="small">You are looking at a journal someone shared with you. You cannot change it.</p><button class="btn" data-a="home" style="margin-top:10px">Back to my journal</button>';
   else if(cloud())h=accBox();
   else h='<p class="small">Type your 6-digit access code.</p>'+PININ('cIn')+'<div class="cmsg" id="cMsg"></div><button class="btn" data-a="join">Connect</button>';
-  if(cloud()&&!VIEW)h+='<button class="btn2" data-a="everyone" style="width:100%;margin-top:14px;color:var(--loss);border-color:var(--loss)">Disconnect all devices</button><p class="small" style="margin-top:6px">Logs out every phone and person, this one too. Your accounts and trades stay. Connect again with your access code.</p>';
   $('cBox').innerHTML=h;
   $('dDel').style.display=cloud()&&!VIEW?'':'none';
   var v=views(),x='';
-  if(cloud()&&!VIEW)x='<p class="small">🔒 <b>Only you.</b> Only phones connected with your access code can see your trades.</p>'+whoBox();
+  if(cloud()&&!VIEW){var np=S.devices.filter(function(d){return d.ok}).length;
+    x='<button class="srow" data-a="phones"><span class="ic" style="width:34px;height:34px;border-radius:10px;background:var(--card2);display:grid;place-items:center">📱</span><span style="flex:1"><b>Connected phones</b><small>'+np+' phone'+(np===1?'':'s')+' · '+(phonesOpen?'Hide':'Manage')+'</small></span><i style="font-style:normal;color:var(--muted);font-size:20px">'+(phonesOpen?'⌄':'›')+'</i></button>'+
+      (phonesOpen?'<div style="padding:0 0 6px">'+whoBox()+'</div>':'')+
+      '<button class="srow" data-a="off"><span class="ic" style="width:34px;height:34px;border-radius:10px;background:var(--card2);display:grid;place-items:center">🚪</span><span style="flex:1"><b>Log out</b><small>Only this phone</small></span></button>'+
+      '<button class="srow" data-a="everyone"><span class="ic" style="width:34px;height:34px;border-radius:10px;background:var(--loss-bg,rgba(239,68,68,.12));display:grid;place-items:center">⛔</span><span style="flex:1"><b style="color:var(--loss)">Disconnect all devices</b><small>Every phone, this one too. Your trades stay.</small></span></button>'+
+      '<p class="small" style="margin-top:10px">🔒 Only phones connected with your access code can see your trades.</p>'}
+  else x='<p class="small">Connect with your access code to manage your phones.</p>';
   $('shBox').innerHTML=x;
 }
 function codeAct(e){var b=e.target.closest('button[data-a]');if(!b)return;var a=b.getAttribute('data-a'),c=b.getAttribute('data-c'),again=function(){cKey='';renderSettings()};
@@ -1866,6 +1897,7 @@ function codeAct(e){var b=e.target.closest('button[data-a]');if(!b)return;var a=
   else if(a==='rm'){rmOpen=c;again()}else if(a==='rmno'){rmOpen='';again()}
   else if(a==='rmkeep'){rmOpen='';ownerAct({type:'account',id:c,allow:false,keep:true}).then(function(){toast('Stopped. History kept: choose it under Show.')},function(){})}
   else if(a==='rmdel'){if(confirm('Delete all trades of this account from the app? This cannot be undone.')){rmOpen='';if(String(S.cfg.login)===c){S.cfg.login='';save('cfg',S.cfg)}ownerAct({type:'account',id:c,allow:false}).catch(function(){})}}
+  else if(a==='phones'){phonesOpen=!phonesOpen;again()}
   else if(a==='show'){S.cfg.login=c||'';save('cfg',S.cfg);invalidate();again();renderAll()}
   else if(a==='ren'){var cur=accNick(c),nm=prompt('Name for this account (empty = name from your broker):',cur);if(nm!=null){nm=nm.trim().slice(0,30);var m=S.am[c]||{};if(nm)m.n=nm;else delete m.n;S.am[c]=m;save('am',S.am);markPrefs();pushJournal();invalidate();again();renderAll()}}
   else if(a==='cent'){var m2=S.am[c]||{};m2.c=!m2.c;S.am[c]=m2;save('am',S.am);markPrefs();pushJournal();invalidate();again();renderAll();toast(m2.c?'Cent account: shown in dollars':'Shown as dollars')}
@@ -1873,7 +1905,7 @@ function codeAct(e){var b=e.target.closest('button[data-a]');if(!b)return;var a=
   else if(a==='addgo')addAcc($('aIn').value);
   else if(a==='everyone'){if(confirm('Disconnect all devices?\n\nEvery phone and person is logged out, this phone too. Your accounts and trades stay online.')){b.disabled=true;api(S.cfg.code,'',{type:'everyone'}).then(function(){wipe('All devices were disconnected. Type your access code to connect again.')},function(x){b.disabled=false;toast(x.message)})}}
   else if(a==='others'){if(confirm('Log out every phone and person except this phone?'))ownerAct({type:'others'}).then(function(){toast('Done')},function(){})}
-  else if(a==='off'){if(confirm('Disconnect this phone? Your journal stays online. To connect again, type your access code.')){b.disabled=true;var bye=function(){wipe()};api(S.cfg.code,'',{type:'leave'}).then(bye,bye)}}
+  else if(a==='off'){if(confirm('Log out of this phone? Your journal stays online. To come back, type your access code.')){b.disabled=true;var bye=function(){wipe()};api(S.cfg.code,'',{type:'leave'}).then(bye,bye)}}
   else if(a==='share'||a==='unshare'){b.disabled=true;api(S.cfg.code,'',{type:a}).then(function(j){S.share=j.share||'';again();toast(a==='share'?'Share code ready':'Sharing stopped')}).catch(function(x){b.disabled=false;toast(x.message)})}
   else if(a==='send'){var u=location.origin+'/#'+S.share,t='See my trading journal in RJ Trade Journal. My share code: '+S.share;if(navigator.share)navigator.share({text:t,url:u}).catch(function(){});else copy(t+' '+u)}
 }
@@ -1885,6 +1917,24 @@ function addAcc(v){var pin=String(v||'').replace(/\D/g,''),msg=msgTo($('aMsg'));
     toast('Added '+((j.names||[]).join(', ')||'account'));$('addBox').style.display='none';cKey='';S.sTime=0;save('sTime',0);doSync(false).catch(function(){}).then(function(){cKey='';renderSettings()})},
    function(e){adding=false;msg(e.code==='other app'?'That terminal is already connected to another phone\'s app, so it can\'t be added here.':e.message,1)})}
 $('cBox').addEventListener('input',function(e){if(e.target.id==='aIn'&&/^\d{3}\s?\d{3}$/.test(e.target.value.trim())){e.target.blur();addAcc(e.target.value)}});
+
+/* ---------- help, contact, legal pages ---------- */
+var FAQ=[["My trades aren't updating", "Trades usually appear within a few minutes after a trade closes. Pull down on the Calendar to refresh. If the top bar says your account hasn't updated for a while, we're already checking it. Contact us if it continues."], ["How do I add another account?", "Go to Settings, then My accounts, then Add account, and type the 6-digit access code we send you for that account. You can ask for one with Professional services, then Extra account setup."], ["What is a cent account?", "Some brokers show cent accounts in cents. Tick Cent on that account and the app shows its money in dollars, so your totals are correct."], ["What happens when my time ends?", "From 3 days before, you see a reminder each day. When it ends, the app stops updating and this phone is logged out. Your trades stay saved. Renew and connect again with your access code."], ["Can other people see my trades?", "No. Only phones connected with your access code can see them. Check them anytime in Settings, then Security, then Connected phones."], ["I changed phones. What do I do?", "Open the app on the new phone and type a new access code. Ask us for one with Contact us. Then disconnect the old phone in Settings, then Security."], ["Is my password safe?", "We only ask for a read-only (investor) password. It can see trades but can never open, change or close them. Never send your main password."], ["Does the app give trading advice?", "No. RJ Trade Journal only shows your own trading history. It is not financial advice."]],LEGAL={"terms": ["Terms of use", ["RJ Trade Journal (\"the app\") shows the trading history of accounts you choose to connect. By using it you agree to these terms.", "The app is a record and analysis tool only. It does not give financial, investment or trading advice, and it never places, changes or closes trades.", "Access is personal. Keep your access code private. You are responsible for the phones you connect.", "Free trials and paid periods last for the time shown in the app. When your time ends, updates stop and connected phones are logged out until you renew.", "We aim to keep the service available but cannot promise it will never be interrupted. Figures depend on data from your broker and may sometimes be delayed or incomplete.", "We may update these terms. Continuing to use the app means you accept the updated terms.", "Questions: use Contact us in the app."]], "privacy": ["Privacy policy", ["We collect only what is needed to run your journal: your trading account number, broker and server, account name, trades, balance, and the notes, goals and settings you save. For setup we also receive your name, email, phone and the read-only password you send us.", "We never ask for your main trading password, and a read-only password cannot place or change trades.", "Your data is stored with our hosting provider and is only visible to phones connected with your access code, and to us when needed to provide support.", "We don't sell or share your data with advertisers.", "You can disconnect phones at any time, and delete your online data in Settings, then Data. Ask us with Contact us if you want your setup details removed.", "We record which phones connect (type, browser, approximate city and time) so you can see and remove them in Security."]], "risk": ["Risk disclaimer", ["Trading forex, gold, indices, crypto and other leveraged products carries a high risk of losing money and may not be suitable for everyone.", "Past results shown in the app do not guarantee future results.", "RJ Trade Journal is a journal and analysis tool. Nothing in the app is a recommendation to buy or sell.", "Only trade money you can afford to lose, and get independent advice if you are unsure."]]};
+function openPg(k,topic){var b=$('pgB');
+  if(k==='help')b.innerHTML='<h2>Help centre</h2><p class="lead">Quick answers to common questions.</p>'+FAQ.map(function(q){return '<details><summary>'+esc(q[0])+'</summary><p>'+esc(q[1])+'</p></details>'}).join('')+'<p class="lead" style="margin-top:18px">Still need help? <button class="lnk" data-pg="contact" style="display:inline;color:var(--gold);padding:0;font-weight:700">Contact us</button></p>';
+  else if(k==='contact'){b.innerHTML=$('tContact').innerHTML;var f=$('ctF');if(topic)f.topic.value=topic;f.onsubmit=sendContact}
+  else if(LEGAL[k])b.innerHTML='<h2>'+esc(LEGAL[k][0])+'</h2><p class="lead">Last updated December 2026</p>'+LEGAL[k][1].map(function(p){return '<p class="t">'+esc(p)+'</p>'}).join('');
+  $('pg').classList.add('on');$('pg').scrollTop=0}
+function sendContact(e){e.preventDefault();var f=e.target,m=msgTo($('ctMsg'));if(f.bot.value)return;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value.trim())){m('Check your email address.',1);return}
+  var p=new URLSearchParams();p.append('form-name','contact');['name','email','topic','message'].forEach(function(k){p.append(k,(f[k].value||'').trim().slice(0,3000))});
+  p.append('account',(S.acc||[]).filter(function(x){return x.st==='ok'}).map(function(x){return x.num||x.name}).join(', ').slice(0,200));
+  $('ctGo').disabled=true;m('Sending…');
+  fetch('/',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:p.toString()}).then(function(r){if(!r.ok)throw new Error();f.reset();m('Thank you! We received your message and will reply by email.');$('ctGo').disabled=false},
+   function(){$('ctGo').disabled=false;m('Could not send. Check your internet and try again.',1)})}
+document.addEventListener('click',function(e){var t=e.target.closest('[data-pg]');if(!t)return;e.preventDefault();openPg(t.getAttribute('data-pg'),t.getAttribute('data-topic'))});
+$('pgX').onclick=function(){$('pg').classList.remove('on')};
+
 function pushOff(){S.notes={};S.dirty={};S.prefsDirty=false;save('notes',S.notes);save('dirty',S.dirty);save('prefsDirty',false);resetLocal();location.reload()}
 $('cBox').onclick=codeAct;$('shBox').onclick=codeAct;
 var joining=false;
