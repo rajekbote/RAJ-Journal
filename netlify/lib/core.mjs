@@ -7,7 +7,8 @@ import { createHash, randomInt } from "node:crypto";
 const ALPHA = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 export const MAX_JOURNALS = 30; // protects the hosting allowance
 const MAX_BODY = 1_500_000;
-const PAIR_MS = 600_000; // the six numbers shown on the chart last 10 minutes and work once
+const PAIR_MS = 86_400_000; // the six numbers shown on the chart last 24 hours and work once
+const TRY_MS = 600_000;
 const MAX_TRIES = 30, MAX_TRIES_IP = 10; // guesses allowed per 10 minutes, everyone together and per connection
 
 export const tidyCode = (c) => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -73,7 +74,7 @@ export function makeHandler(store, now = () => Date.now()) {
     const who = createHash("sha256").update("ip|" + (req.headers.get("x-nf-client-connection-ip") || "")).digest("hex").slice(0, 12);
     let ok = false;
     await edit("tries", () => ({ slot: 0, n: 0, ip: {} }), (t) => {
-      const slot = Math.floor(now() / PAIR_MS);
+      const slot = Math.floor(now() / TRY_MS);
       if (t.slot !== slot) { t.slot = slot; t.n = 0; t.ip = {}; }
       ok = t.n < MAX_TRIES && (t.ip[who] || 0) < MAX_TRIES_IP;
       if (!ok) return false;
