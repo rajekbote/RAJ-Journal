@@ -510,6 +510,7 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
 .rvnew{text-align:center;font-size:13px;color:var(--muted);margin:10px 0}.rvsum{text-align:center;margin:12px 0 8px;font-size:14px}.rvsum b{font-size:18px}.st{color:#f5b301;letter-spacing:1px}.st .so{color:var(--line2)}
 .rvlist{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}.rv{flex:0 0 78%;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left}.rv p{font-size:13.5px;line-height:1.5;margin:6px 0;color:var(--text)}.rv small{color:var(--muted)}
 #adL .rv{flex:none}
+.toast{z-index:9999!important}.btn2.copied{color:var(--win);border-color:var(--win)}
 .small{font-size:12.5px;line-height:1.5;color:var(--muted)}
 </style>
 </head>
@@ -775,7 +776,7 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
       </div>
       <p class="mut" style="font-size:12px;margin-top:10px;line-height:1.5">Notes, goals and settings are backed up automatically.</p>
     </div>
-    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 46 · © 2026</p>
+    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 47 · © 2026</p>
   </section>
 </div>
 
@@ -1907,7 +1908,9 @@ function openView(c){raw('rjtj_view',c||null);location.reload()}
 function dropView(c){raw('rjtj_views',JSON.stringify(views().filter(function(x){return x.c!==c})));
   try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('rjsh_'+c+'_')===0)localStorage.removeItem(k)})}catch(e){}
   if(VIEW===c)openView('');else renderSettings()}
-function copy(t){var ok=function(){toast('Copied')};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,function(){toast(t)});else toast(t)}
+function copy(t,btn){var ok=function(){toast('Copied ✓');if(btn){var o=btn.textContent;btn.textContent='Copied ✓';btn.classList.add('copied');setTimeout(function(){btn.textContent=o;btn.classList.remove('copied')},1800)}},
+  old=function(){try{var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);var r=document.execCommand('copy');a.remove();if(r)ok();else toast(t)}catch(e){toast(t)}};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,old);else old()}
 var cKey='',phonesOpen=false;
 function renderCode(){
   var act=document.activeElement;if(act&&(act.id==='cIn'||act.id==='vIn'||act.id==='aIn'))return;if($('addBox')&&$('addBox').style.display==='block')return;
@@ -1929,7 +1932,7 @@ function renderCode(){
   $('shBox').innerHTML=x;
 }
 function codeAct(e){var b=e.target.closest('button[data-a]');if(!b)return;var a=b.getAttribute('data-a'),c=b.getAttribute('data-c'),again=function(){cKey='';renderSettings()};
-  if(a==='home')openView('');else if(a==='site')copy(SITE);
+  if(a==='home')openView('');else if(a==='site')copy(SITE,b);
   else if(a==='join')joinNow($('cIn').value,msgTo($('cMsg')));else if(a==='add'){var vc=tidyCode($('vIn').value);if(vc.slice(0,2)!=='SH')msgTo($('vMsg'))('A share code starts with SH.',1);else connect(vc,msgTo($('vMsg')))}
   else if(a==='view')openView(c);else if(a==='drop'){api(c,'',{type:'leave'}).catch(function(){});dropView(c)}
   else if(a==='dok'||a==='dno'){if(a==='dok'||confirm('Disconnect this phone? It is logged out of the app.'))ownerAct({type:'device',id:c,allow:a==='dok'}).catch(function(){})}
@@ -1970,14 +1973,14 @@ function planHTML(trial,extra){var h='<div class="pcards">';
     h+='<label class="pc"><input type="radio" name="plan" value="'+x.k+'" data-p="'+p+'"'+(!trial&&i===0?' checked':'')+'>'+(sv?'<i class="sv">Save '+sv+'%</i>':'')+'<b>'+x.k+'</b><span class="pp">$'+p+'</span>'+(sv?'<s>$'+l+'</s>':'<small>'+(extra?'per account':'&nbsp;')+'</small>')+'</label>'});
   return h+'</div>'+(extra?'':'<div class="offer">🔥 Launch offer</div>')}
 function payHTML(){return '<div class="pay"><div class="lbl">Payment · <b class="amt"></b></div><div class="seg pseg"><label><input type="radio" name="method" value="USDT (TRC20)" checked>USDT</label><label><input type="radio" name="method" value="Binance Pay">Binance Pay</label></div>'+
-  '<div class="pm" data-m="USDT (TRC20)"><img src="pay-usdt.png" alt="USDT TRC20 QR code" class="qr"><div class="lbl">USDT address · network <b>TRC20 (Tron)</b></div><div class="codebox" style="letter-spacing:0"><span class="num" style="font-size:12.5px;word-break:break-all">'+PAY.addr+'</span><button class="btn2" type="button" data-copy="'+PAY.addr+'">Copy</button></div><p class="warnp">Send only <b>USDT on TRC20 (Tron)</b>. Money sent on another network is lost.</p></div>'+
-  '<div class="pm" data-m="Binance Pay" hidden><p class="small">In the Binance app: <b>Pay → Send → Binance ID</b>, then enter:</p><div class="codebox" style="letter-spacing:0"><span class="num">'+PAY.bid+'</span><button class="btn2" type="button" data-copy="'+PAY.bid+'">Copy</button></div><p class="small">Name shown: <b>'+PAY.bname+'</b></p></div>'+
+  '<div class="pm" data-pm="USDT (TRC20)"><img src="pay-usdt.png" alt="USDT TRC20 QR code" class="qr"><div class="lbl">USDT address · network <b>TRC20 (Tron)</b></div><div class="codebox" style="letter-spacing:0"><span class="num" style="font-size:12.5px;word-break:break-all">'+PAY.addr+'</span><button class="btn2" type="button" data-copy="'+PAY.addr+'">Copy</button></div><p class="warnp">Send only <b>USDT on TRC20 (Tron)</b>. Money sent on another network is lost.</p></div>'+
+  '<div class="pm" data-pm="Binance Pay" hidden><p class="small">In the Binance app: <b>Pay → Send → Binance ID</b>, then enter:</p><div class="codebox" style="letter-spacing:0"><span class="num">'+PAY.bid+'</span><button class="btn2" type="button" data-copy="'+PAY.bid+'">Copy</button></div><p class="small">Name shown: <b>'+PAY.bname+'</b></p></div>'+
   '<div class="field"><div class="lbl">Payment screenshot *</div><input type="file" name="proofFile" accept="image/*"></div><div class="field"><div class="lbl">Transaction ID (optional)</div><input name="txid" autocomplete="off" autocapitalize="none"></div></div>'}
 function setupPay(form){var ps=form.querySelector('.planslot'),py=form.querySelector('.payslot'),pw=form.querySelector('.pwslot');
   if(pw)pw.innerHTML=PWNOTE;if(ps)ps.innerHTML=planHTML(!!ps.getAttribute('data-trial'),!!ps.getAttribute('data-extra'));if(py)py.innerHTML=payHTML();
   var upd=function(){var c=form.querySelector('[name=plan]:checked'),p=c?+c.getAttribute('data-p'):0;py.firstChild.style.display=p>0?'':'none';form.querySelector('.amt').textContent='$'+p+' USDT';
-    var m=(form.querySelector('[name=method]:checked')||{}).value;[].forEach.call(form.querySelectorAll('.pm'),function(x){x.hidden=x.getAttribute('data-m')!==m})};
-  form.addEventListener('change',upd);form.addEventListener('click',function(e){var c=e.target.closest('[data-copy]');if(c){e.preventDefault();copy(c.getAttribute('data-copy'))}});upd()}
+    var m=(form.querySelector('[name=method]:checked')||{}).value;[].forEach.call(form.querySelectorAll('.pm'),function(x){x.hidden=x.getAttribute('data-pm')!==m})};
+  if(!form.__pay){form.__pay=1;form.addEventListener('change',function(){form.__upd()});form.addEventListener('click',function(e){var c=e.target.closest('[data-copy]');if(c){e.preventDefault();e.stopPropagation();copy(c.getAttribute('data-copy'),c)}})}form.__upd=upd;upd()}
 function shrink(file){return new Promise(function(ok,no){var r=new FileReader();r.onerror=no;r.onload=function(){var im=new Image();im.onerror=function(){no(new Error('That file is not a picture.'))};im.onload=function(){
   var k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   var q=.75,d=c.toDataURL('image/jpeg',q);while(d.length>1300000&&q>.3){q-=.15;d=c.toDataURL('image/jpeg',q)}ok(d)};im.src=r.result};r.readAsDataURL(file)})}
@@ -2119,7 +2122,7 @@ $('prev').onclick=function(){if(view==='Y')cursor=new Date(cursor.getFullYear()-
 $('next').onclick=function(){if(view==='Y')cursor=new Date(cursor.getFullYear()+1,cursor.getMonth(),1);else if(view==='M')cursor=new Date(cursor.getFullYear(),cursor.getMonth()+1,1);else cursor.setDate(cursor.getDate()+7);renderCal()};
 $('todayBtn').onclick=function(){cursor=new Date();renderCal()};
 document.addEventListener('click',function(e){var b=e.target.closest('[data-d]');if(b){openDay(b.getAttribute('data-d'));return}
-  var m=e.target.closest('[data-m]');if(m){cursor=new Date(cursor.getFullYear(),+m.getAttribute('data-m'),1);setView('M');window.scrollTo({top:0,behavior:'smooth'})}});
+  var m=e.target.closest('[data-m]');if(m&&/^\d+$/.test(m.getAttribute('data-m'))){cursor=new Date(cursor.getFullYear(),+m.getAttribute('data-m'),1);setView('M');window.scrollTo({top:0,behavior:'smooth'})}});
 $('mask').onclick=closeSheet;
 document.addEventListener('click',function(e){
   var u=e.target.closest('.uSeg button');if(u){[].forEach.call(u.parentNode.children,function(x){x.classList.toggle('on',x===u)});return}
