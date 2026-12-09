@@ -511,6 +511,10 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
 .rvlist{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}.rv{flex:0 0 78%;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left}.rv p{font-size:13.5px;line-height:1.5;margin:6px 0;color:var(--text)}.rv small{color:var(--muted)}
 #adL .rv{flex:none}
 .toast{z-index:9999!important}.btn2.copied{color:var(--win);border-color:var(--win)}
+.lvbig{font-size:34px;font-weight:800;letter-spacing:-.02em;margin-top:8px}.lvgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.lvgrid div{background:var(--card2);border-radius:12px;padding:9px 11px}.lvgrid small{display:block;color:var(--muted);font-size:11.5px}.lvgrid b{font-size:15px}
+.lvrow{display:flex;align-items:center;gap:10px;width:100%;padding:12px 0;border-bottom:1px solid var(--line)}.lvrow .sp{flex:1}.lvdet{display:grid;gap:6px;padding:4px 0 12px 4px;border-bottom:1px solid var(--line);font-size:13px}.lvdet small{display:block;color:var(--muted);font-size:11.5px}
+.ldot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:6px;vertical-align:0}.ldot.on{background:var(--win);box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:lp 1.6s infinite}@keyframes lp{70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.tabs button{font-size:9.5px}
 .small{font-size:12.5px;line-height:1.5;color:var(--muted)}
 </style>
 </head>
@@ -658,6 +662,10 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
   </section>
 
   <!-- NEWS -->
+  <section class="page" id="p-live">
+    <div class="card" id="lvTop"></div>
+    <div id="lvList"></div>
+  </section>
   <section class="page" id="p-news">
     <div class="card">
       <div class="row"><div class="sec" style="margin:0"><span class="ic">📰</span><div class="h2">Economic news</div></div><div class="sp"></div><span class="mut" style="font-size:11px">your time</span></div>
@@ -776,7 +784,7 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
       </div>
       <p class="mut" style="font-size:12px;margin-top:10px;line-height:1.5">Notes, goals and settings are backed up automatically.</p>
     </div>
-    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 47 · © 2026</p>
+    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 48 · © 2026</p>
   </section>
 </div>
 
@@ -784,6 +792,7 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
   <div class="brand"><div class="logo" role="img" aria-label="RJ Trade Journal"></div><b><span class="rjc"><i>R</i><i>J</i></span> Trade Journal</b></div>
   <button data-p="ddash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Dashboard</button>
   <button data-p="dcal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
+  <button data-p="live"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 8-9"/><path d="M15 6h5v5"/></svg>Live</button>
   <button data-p="dtrades"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Trades</button>
   <button data-p="stat"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</button>
   <button data-p="news"><svg viewBox="0 0 24 24"><path d="M4 5h13a1 1 0 0 1 1 1v12a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M18 9h2v9a2 2 0 0 1-2 2"/><path d="M8 9h6M8 13h6M8 17h4"/></svg>News</button>
@@ -794,6 +803,7 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
 </aside>
 <nav class="tabs">
   <button data-p="cal" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
+  <button data-p="live"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 8-9"/><path d="M15 6h5v5"/></svg>Live</button>
   <button data-p="jrn"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>History</button>
   <button data-p="news"><svg viewBox="0 0 24 24"><path d="M4 5h13a1 1 0 0 1 1 1v12a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M18 9h2v9a2 2 0 0 1-2 2"/><path d="M8 9h6M8 13h6M8 17h4"/></svg>News</button>
   <button data-p="goal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Goals</button>
@@ -1192,7 +1202,8 @@ function ringSvg(frac,col){var r=15,c=2*Math.PI*r,f=Math.max(0,Math.min(1,frac))
   return '<svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="'+r+'" fill="none" stroke="var(--line2)" stroke-width="4"/><circle cx="19" cy="19" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+(c*f).toFixed(1)+' '+c.toFixed(1)+'"/></svg>'}
 function renderHeaderToday(){
   var D=data(),t=D.days[dk(new Date())]||{pnl:0,n:0},p=pctOf(t.pnl,startOfDay(),addDays(startOfDay(),1));
-  $('tdayTxt').innerHTML='<span class="mut" style="font-weight:600">Today</span> <span class="'+cls(t.pnl)+'">'+money(t.pnl,true)+(p!=null&&t.n?' · '+pctS(p,1):'')+'</span>';
+  var lf=typeof liveFloat==='function'?liveFloat():null;
+  $('tdayTxt').innerHTML='<span class="mut" style="font-weight:600">Today</span> <span class="'+cls(t.pnl)+'">'+money(t.pnl,true)+(p!=null&&t.n&&!(lf&&lf.n)?' · '+pctS(p,1):'')+'</span>'+(lf&&lf.n?' <span class="mut" style="font-weight:600">· Float</span> <span class="'+cls(lf.f)+'">'+money(lf.f,true)+'</span>':'');
   var dt=goal$('dt'),dl=goal$('dl'),ring=$('goalRing');
   if(!dt&&!(dl&&t.pnl<0)){ring.style.display='none';return}ring.style.display='';
   if(t.pnl<0&&dl>0){var f=-t.pnl/dl;ring.innerHTML=ringSvg(f,'var(--loss)')+'<b class="neg"'+(f>=1?' style="font-size:15px"':'')+'>'+(f>=1?'!':Math.round(f*100))+'</b>'}
@@ -1922,13 +1933,14 @@ function renderCode(){
   $('cBox').innerHTML=h;
   $('dDel').style.display=cloud()&&!VIEW?'':'none';
   var v=views(),x='';
-  if(cloud()&&!VIEW){var np=S.devices.filter(function(d){return d.ok}).length;
+  if(cloud()&&!VIEW){x='<button class="srow" data-a="off"><span class="ic" style="width:34px;height:34px;border-radius:10px;background:var(--card2);display:grid;place-items:center">🚪</span><span style="flex:1"><b>Log out</b><small>Only this phone. Your trades stay saved.</small></span></button>'}
+  else if(false){var np=0;
     x='<button class="srow" data-a="phones"><span class="ic" style="width:34px;height:34px;border-radius:10px;background:var(--card2);display:grid;place-items:center">📱</span><span style="flex:1"><b>Connected phones</b><small>'+np+' phone'+(np===1?'':'s')+' · '+(phonesOpen?'Hide':'Manage')+'</small></span><i style="font-style:normal;color:var(--muted);font-size:20px">'+(phonesOpen?'⌄':'›')+'</i></button>'+
       (phonesOpen?'<div style="padding:0 0 6px">'+whoBox()+'</div>':'')+
       '<button class="srow" data-a="off"><span class="ic" style="width:34px;height:34px;border-radius:10px;background:var(--card2);display:grid;place-items:center">🚪</span><span style="flex:1"><b>Log out</b><small>Only this phone</small></span></button>'+
       '<button class="srow" data-a="everyone"><span class="ic" style="width:34px;height:34px;border-radius:10px;background:var(--loss-bg,rgba(239,68,68,.12));display:grid;place-items:center">⛔</span><span style="flex:1"><b style="color:var(--loss)">Disconnect all devices</b><small>Every phone, this one too. Your trades stay.</small></span></button>'+
       '<p class="small" style="margin-top:10px">🔒 Only phones connected with your access code can see your trades.</p>'}
-  else x='<p class="small">Connect with your access code to manage your phones.</p>';
+  else x='<p class="small">You are not connected on this phone.</p>';
   $('shBox').innerHTML=x;
 }
 function codeAct(e){var b=e.target.closest('button[data-a]');if(!b)return;var a=b.getAttribute('data-a'),c=b.getAttribute('data-c'),again=function(){cKey='';renderSettings()};
@@ -1962,6 +1974,34 @@ function addAcc(v){var pin=String(v||'').replace(/\D/g,''),msg=msgTo($('aMsg'));
    function(e){adding=false;msg(e.code==='other app'?'That terminal is already connected to another phone\'s app, so it can\'t be added here.':e.message,1)})}
 $('cBox').addEventListener('input',function(e){if(e.target.id==='aIn'&&/^\d{3}\s?\d{3}$/.test(e.target.value.trim())){e.target.blur();addAcc(e.target.value)}});
 
+
+
+/* ---------- live open positions ---------- */
+var LIVE=null,liveT=0,liveBusy=false,lvOpen={};
+function liveFetch(){if(liveBusy||!cloud()||VIEW||S.demo)return;liveBusy=true;
+  api(S.cfg.code,'?live=1').then(function(j){LIVE={at:Date.now(),srv:j.now||Date.now(),list:j.live||[]};liveBusy=false;renderHeaderToday();if(curPage==='live')renderLive()},function(){liveBusy=false})}
+function liveAcc(){var L=(LIVE&&LIVE.list||[]).filter(function(v){return S.cfg.login?String(v.login)===String(S.cfg.login):!isOld(v.login)});return L}
+function liveFloat(){var L=liveAcc();if(!L.length)return null;var f=0,n=0;L.forEach(function(v){var k=isCent(v.login)?100:1;f+=v.floating/k;n+=v.pos.length});return {f:f,n:n}}
+function ago2(ms){var s=Math.max(0,Math.round(ms/1000));return s<60?s+'s ago':s<3600?Math.round(s/60)+' min ago':Math.round(s/3600)+'h ago'}
+function renderLive(){
+  if(!cloud()){$('lvTop').innerHTML='<p class="mut">Connect with your access code to see your open trades.</p>';$('lvList').innerHTML='';return}
+  if(!LIVE){$('lvTop').innerHTML='<p class="mut">Loading open trades…</p>';$('lvList').innerHTML='';liveFetch();return}
+  var L=liveAcc(),bal=0,eq=0,fl=0,fr=0,mg=0,old=0,pos=[];
+  L.forEach(function(v){var k=isCent(v.login)?100:1;bal+=v.balance/k;eq+=v.equity/k;fl+=v.floating/k;fr+=v.free/k;mg+=v.margin/k;old=Math.max(old,LIVE.srv-v.ts);v.pos.forEach(function(p){pos.push({p:p,k:k,login:v.login})})});
+  var lvl=mg>0?eq/mg*100:0,fresh=old<90000;
+  $('lvTop').innerHTML='<div class="row" style="justify-content:space-between"><span class="lbl" style="margin:0">Open trades · '+pos.length+'</span><span class="small"><i class="ldot'+(fresh?' on':'')+'"></i>'+(L.length?'Live · '+ago2(old+(Date.now()-LIVE.at)):'Waiting for data')+'</span></div>'+
+    '<div class="lvbig '+cls(fl)+'">'+money(fl,true)+'</div><div class="small" style="margin-top:-2px">Floating P&amp;L</div>'+
+    '<div class="lvgrid"><div><small>Equity</small><b class="num">'+money(eq)+'</b></div><div><small>Balance</small><b class="num">'+money(bal)+'</b></div><div><small>Free margin</small><b class="num">'+money(fr)+'</b></div><div><small>Margin level</small><b class="num'+(lvl&&lvl<200?' neg':'')+'">'+(lvl?Math.round(lvl)+'%':'—')+'</b></div></div>';
+  if(!pos.length){$('lvList').innerHTML='<div class="card"><p class="mut" style="text-align:center;padding:14px 0">No open trades right now.</p></div>';return}
+  pos.sort(function(a,b){return b.p.time-a.p.time});
+  $('lvList').innerHTML='<div class="card">'+pos.map(function(o){var p=o.p,pl=(p.pnl+p.swap)/o.k,dg=p.dg||2,pt=Math.pow(10,-dg),op=lvOpen[p.t];
+    var dist=function(x){if(!x)return '—';var d=Math.round(Math.abs(p.cur-x)/pt);return x.toFixed(dg)+' <span class="mut">('+d.toLocaleString()+' pts)</span>'};
+    var held=p.time?Math.max(0,Math.round(Date.now()/1000-p.time)):0,ht=held<3600?Math.round(held/60)+' min':held<86400?(held/3600).toFixed(1)+' h':(held/86400).toFixed(1)+' days';
+    return '<button class="lvrow" data-lv="'+p.t+'"><span class="side '+p.side+'">'+p.side+'</span><div class="sp" style="min-width:0;text-align:left"><div class="row" style="gap:6px">'+accDot({login:o.login})+'<b>'+esc(p.sym)+'</b> <span class="mut num">'+p.vol+' lot</span></div><div class="small num">'+p.open.toFixed(dg)+' → '+p.cur.toFixed(dg)+'</div></div><b class="num '+cls(pl)+'">'+money(pl,true)+'</b></button>'+
+      (op?'<div class="lvdet"><div><small>Opened</small>'+(p.time?new Date(p.time*1000).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—')+' · '+ht+'</div><div><small>Stop loss</small>'+dist(p.sl)+'</div><div><small>Take profit</small>'+dist(p.tp)+'</div><div><small>Swap</small>'+money(p.swap/o.k,true)+' · <small style="display:inline">Strategy</small> '+esc(eaName(p.magic))+'</div></div>':'')}).join('')+'</div>'}
+document.addEventListener('click',function(e){var r=e.target.closest('[data-lv]');if(!r)return;var t=r.getAttribute('data-lv');lvOpen[t]=!lvOpen[t];renderLive()});
+setInterval(function(){if(document.hidden||!cloud()||VIEW)return;var gap=curPage==='live'?4000:(liveFloat()&&liveFloat().n?10000:30000);if(Date.now()-liveT>=gap){liveT=Date.now();liveFetch()}else if(curPage==='live'&&LIVE)renderLive()},1000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){liveT=0}});
 
 /* ---------- plans, payment, reviews ---------- */
 var PLANS=[{k:'1 month',p:15,l:15},{k:'3 months',p:36,l:45},{k:'6 months',p:63,l:90},{k:'1 year',p:90,l:180}],XTRA={'1 month':5,'3 months':15,'6 months':30,'1 year':60};
@@ -2102,6 +2142,7 @@ function renderAll(){
   if(curPage==='cal'){renderCal();renderStreak()}
   else if(curPage==='jrn'){renderHistory();renderJournal()}
   else if(curPage==='news')renderNewsList();
+  else if(curPage==='live')renderLive();
   else if(curPage==='goal')renderGoals();
   else if(curPage==='stat')renderStats();
   else if(curPage==='set')renderSettings();

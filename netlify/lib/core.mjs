@@ -208,7 +208,7 @@ export function makeHandler(store, now = () => Date.now(), opts = {}) {
         if (!ea && !dev) return fail("logged out", 401);
         const id = ea ? await idOf(code) : dev.id, metaKey = `${id}/meta`, meta = await getMeta(id);
         if (!meta) return fail(ea ? "wrong code" : "logged out", 401);
-        if (ea !== ["sync", "news", "pair", "mine", "logout", "status", "devices", "kick", "limit"].includes(b.type)) return fail("not allowed", 403);
+        if (ea !== ["sync", "news", "pair", "mine", "logout", "status", "devices", "kick", "limit", "live"].includes(b.type)) return fail("not allowed", 403);
         if (!ea) {
           const d = meta.devices[me];
           if (!d) return fail("logged out", 401);
@@ -266,6 +266,17 @@ export function makeHandler(store, now = () => Date.now(), opts = {}) {
         if (b.type === "kick") { // MT5 panel: disconnect one phone
           if (meta.acc[dig(b.id)] !== "ok") return fail("not allowed", 403);
           await dropDevices((h) => pub(h) === String(b.dev || ""));
+          return reply({ ok: true });
+        }
+        if (b.type === "live") { // open positions and floating, sent every few seconds while trades are open
+          const a = b.acct || {}, l = dig(a.id);
+          if (!l) return fail("bad data", 400);
+          const st = meta.acc[l];
+          if (st && st !== "ok") return fail(st === "no" || st === "old" ? "removed" : "waiting", 403);
+          if (!st) return reply({ ok: true, skip: true });   // not synced yet
+          const n2 = (v) => (Number.isFinite(+v) ? Math.round(+v * 100000) / 100000 : 0);
+          const pos = (Array.isArray(b.pos) ? b.pos : []).slice(0, 200).map((p) => ({ t: dig(p.t), sym: txt(p.sym, 20), side: p.side === "SELL" ? "SELL" : "BUY", vol: n2(p.vol), open: n2(p.open), cur: n2(p.cur), sl: n2(p.sl), tp: n2(p.tp), pnl: n2(p.pnl), swap: n2(p.swap), time: num(p.time), magic: dig(p.magic) || "0", dg: Math.max(0, Math.min(8, num(p.dg))) }));
+          await store.setJSON(`${id}/live-${l}`, { login: l, ts: now(), balance: n2(a.balance), equity: n2(a.equity), floating: n2(a.floating), margin: n2(a.margin), free: n2(a.free), level: n2(a.level), currency: txt(a.currency, 6), pos });
           return reply({ ok: true });
         }
         if (b.type === "status") { // for the MT5 panel: how many phones, viewers and waiting requests, and this account's name
@@ -449,6 +460,11 @@ export function makeHandler(store, now = () => Date.now(), opts = {}) {
       if (!self) return fail("logged out", 401);
       if (!self.ok) return fail("waiting", 403);
       if (now() - (self.seen || 0) > 600000) { const inf = about(req); await edit(`${dev.id}/meta`, () => null, (m) => { const d = m.devices[me]; if (!d) return false; d.seen = now(); if (inf.place) d.place = inf.place; if (inf.os) d.os = inf.os; if (inf.br) d.br = inf.br; }); }
+      if (qq.get("live") && !(meta.until > 0 && now() > meta.until)) { // phone: open positions of every account in the app
+        const out = [];
+        for (const l of Object.keys(meta.acc)) { if (meta.acc[l] !== "ok") continue; const v = await get(`${dev.id}/live-${l}`); if (v) out.push(v); }
+        return reply({ ok: true, now: now(), live: out });
+      }
       if (meta.until > 0 && now() > meta.until) {
         let gone = [];
         await edit(`${dev.id}/meta`, () => null, (m) => { gone = Object.keys(m.devices); for (const h of gone) delete m.devices[h]; });
