@@ -697,7 +697,7 @@ html.zm .tabs{left:calc(12px / var(--z));right:calc(12px / var(--z));max-width:c
       </div>
       <p class="mut" style="font-size:12px;margin-top:10px;line-height:1.5">Notes, goals and settings are backed up automatically.</p>
     </div>
-    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 37</p>
+    <p class="mut" style="text-align:center;font-size:11px;margin:18px 0 6px">RJ Trade Journal · version 38</p>
   </section>
 </div>
 
@@ -979,7 +979,7 @@ function doSync(manual){
     syncing=false;invalidate();renderAll();pushJournal();askOwner();
     if(manual)toast(added?added+' new trade'+(added>1?'s':''):'Up to date');
   }).catch(function(e){
-    if(!VIEW&&cloud()&&e.code==='logged out'){wipe('This phone was logged out. To connect again, use the 6 numbers on your MT5 chart.');return}
+    if(!VIEW&&cloud()&&e.code==='logged out'){keepMine();wipe('This phone was logged out. To connect again, use the 6 numbers on your MT5 chart.');return}
     if(VIEW&&(e.code==='logged out'||e.code==='waiting')){alert('This journal is no longer shared with you.');dropView(VIEW);return}
     syncing=false;setSync('err','Failed');
     if(manual)toast('Sync failed: '+e.message);
@@ -1720,6 +1720,14 @@ var SITE=location.origin,pend=null;
 function PININ(id){return '<input class="codein" id="'+id+'" inputmode="numeric" autocomplete="one-time-code" placeholder="000 000" maxlength="20" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="6 numbers from your MT5 chart" style="margin-top:10px">'}
 function shareIn(on){var w=$('wCode');w.setAttribute('inputmode',on?'text':'numeric');w.placeholder=on?'SH-XXXX-XXXX-XXXX':'000 000';$('wSh').textContent=on?'Use 6 numbers instead':'I have a share code'}
 function welcome(code){$('wel').classList.add('on');$('wMsg').textContent='';$('wCode').value=code||'';shareIn(!!code);$('wDemo').style.display=S.cfg.prev?'none':''}
+// before this phone is logged out, keep its notes, goals and account names so they can be restored after connecting again
+function keepMine(){try{var n=Object.keys(S.notes).length,g=S.prefsU>0;if(!n&&!g&&!Object.keys(S.am).length)return;
+  raw('rjtj_keep',JSON.stringify({notes:S.notes,goals:S.goals,rules:S.rules,eaNames:S.eaNames,am:S.am,t:Date.now()}))}catch(e){}}
+function restoreMine(){var k;try{k=JSON.parse(raw('rjtj_keep')||'null')}catch(e){}if(!k||VIEW||!cloud())return;raw('rjtj_keep',null);
+  if(!confirm('Restore the notes, goals and account names this phone had before?'))return;
+  for(var d in k.notes||{}){var o=k.notes[d],cur=S.notes[d];if(!cur||(cur.u||0)<(o.u||0)){o.u=o.u||Date.now();S.notes[d]=o;S.dirty[d]=1}}
+  if(k.goals)S.goals=k.goals;if(k.rules)S.rules=k.rules;S.eaNames=k.eaNames||S.eaNames;S.am=k.am||S.am;
+  ['notes','goals','rules','eaNames','am','dirty'].forEach(function(x){save(x,S[x])});markPrefs();pushJournal();invalidate();renderAll();toast('Restored')}
 function wipe(m,cfg){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('rajj_v1_')===0&&k!=='rajj_v1_ui')localStorage.removeItem(k)})}catch(e){}raw('rjtj_wait',null);if(cfg)save('cfg',cfg);if(m)raw('rjtj_msg',m);location.reload()}
 function resetLocal(){S.trades={};S.accounts=[];S.lastSync=0;S.demo=false;S.news={};S.newsTime=0;S.jInit=false;S.jTime=0;S.sTime=0;
   ['trades','accounts','lastSync','demo','news','newsTime','jInit','jTime','sTime'].forEach(function(k){save(k,S[k])})}
@@ -1756,7 +1764,7 @@ function connect(code,msg){
       if(cloud())for(var d in S.notes)delete S.notes[d];   // a different journal: never mix notes
       if(cloud()){S.dirty={};S.prefsDirty=false;save('notes',S.notes);save('dirty',S.dirty);save('prefsDirty',false)}
       S.cfg={url:'',key:'',login:'',code:c};pend=null;resetLocal();save('cfg',S.cfg);invalidate();renderAll();$('wel').classList.remove('on');
-      return doSync(true).catch(function(){}).then(function(){go('cal');return true})})
+      return doSync(true).catch(function(){}).then(function(){go('cal');setTimeout(restoreMine,600);return true})})
   }).catch(function(e){if(e.code==='cancel')return false;if(e.code==='logged out'||e.code==='wrong code'){raw('rjtj_wait',null);pend=null;msg('The owner did not allow this.',1)}else msg(e.message||'Could not connect',1);return false})
 }
 function devName(){var u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android phone':'Computer'}

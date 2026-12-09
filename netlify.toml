@@ -1,6 +1,8 @@
 [build]
   publish = "site"
   command = ""
+  # the old copy (fxgold1, old Gmail) keeps its files but never rebuilds, so it uses no credits
+  ignore = "test \"$SITE_ID\" = \"54436635-9a41-49f6-9f7d-b146d5aef901\""
 
 [functions]
   node_bundler = "esbuild"
